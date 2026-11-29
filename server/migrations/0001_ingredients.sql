@@ -28,7 +28,8 @@ CREATE TABLE ingredient_names (
     locale_code locale_code NOT NULL,
     name TEXT NOT NULL,
     name_plural TEXT NOT NULL,
-    name_normalized TEXT NOT NULL
+    name_normalized TEXT NOT NULL,
+    PRIMARY KEY (ingredient_code, locale_code, name)
 );
 
 CREATE INDEX ingredient_names_normalized_index

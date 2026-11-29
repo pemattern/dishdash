@@ -12,7 +12,7 @@ export type ErrorSchema = { title: string, status: number, errorCode: ErrorCode 
 
 export type IngredientCategoryCode = "baking-ingredients" | "canned-preserved" | "dairy-eggs" | "flavor-enhancer" | "fruits" | "grains-cereal" | "herbs-spices" | "legumes" | "liquids" | "meat" | "nuts-seeds" | "oils-fats" | "plant-based-proteins" | "sauces-condiments" | "seafood" | "sweeteners" | "vegetables";
 
-export type IngredientResponse = { code: string, ingredientCategoryCode: IngredientCategoryCode, name: string, namePlural: string, alias: string | null, };
+export type IngredientResponse = { code: string, ingredientCategoryCode: IngredientCategoryCode, name: string, namePlural: string, };
 
 export type LocaleCode = "de" | "en" | "es" | "fr" | "it" | "pt-BR";
 
