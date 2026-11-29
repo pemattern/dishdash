@@ -38,67 +38,37 @@ impl Ingredients {
                 SELECT
                     i.code,
                     i.ingredient_category_code,
-                    t.name,
-                    t.name_plural,
-                    t.name_normalized,
-                    NULL::TEXT AS alias,
+                    n.name,
+                    n.name_plural,
+                    n.name_normalized,
                     CASE
-                        WHEN t.name_normalized = s.query THEN 1
-                        WHEN t.name_normalized LIKE s.query || '%' THEN 2
+                        WHEN n.name_normalized = s.query THEN 1
+                        WHEN n.name_normalized LIKE s.query || '%' THEN 2
                         ELSE 4
                     END AS match_priority,
-                    similarity(t.name_normalized, s.query) AS similarity
+                    similarity(n.name_normalized, s.query) AS similarity
                 FROM ingredients i
-                JOIN ingredient_translations t
-                    ON t.ingredient_code = i.code
+                JOIN ingredient_names n
+                    ON n.ingredient_code = i.code
                 CROSS JOIN search_input s
-                WHERE t.locale_code = $2
+                WHERE n.locale_code = $2
                   AND (
-                      t.name_normalized = s.query
-                      OR t.name_normalized LIKE s.query || '%'
-                      OR t.name_normalized % s.query
-                  )
-                UNION ALL
-                SELECT
-                    i.code,
-                    i.ingredient_category_code,
-                    t.name,
-                    t.name_plural,
-                    a.name_normalized,
-                    a.name AS alias,
-                    CASE
-                        WHEN a.name_normalized = s.query THEN 1
-                        WHEN a.name_normalized LIKE s.query || '%' THEN 3
-                        ELSE 5
-                    END AS match_priority,
-                    similarity(a.name_normalized, s.query) AS similarity
-                FROM ingredient_aliases a
-                JOIN ingredients i
-                    ON i.code = a.ingredient_code
-                JOIN ingredient_translations t
-                    ON t.ingredient_code = a.ingredient_code
-                   AND t.locale_code = a.locale_code
-                CROSS JOIN search_input s
-                WHERE a.locale_code = $2
-                  AND (
-                      a.name_normalized = s.query
-                      OR a.name_normalized LIKE s.query || '%'
-                      OR a.name_normalized % s.query
+                      n.name_normalized = s.query
+                      OR n.name_normalized LIKE s.query || '%'
+                      OR n.name_normalized % s.query
                   )
             )
             SELECT
                 code AS "code!",
                 ingredient_category_code AS "ingredient_category_code!: IngredientCategoryCode",
                 name AS "name!",
-                name_plural AS "name_plural!",
-                alias
+                name_plural AS "name_plural!"
             FROM matches
             GROUP BY
                 code,
                 ingredient_category_code,
                 name,
-                name_plural,
-                alias
+                name_plural
             ORDER BY
                 MIN(match_priority),
                 MAX(similarity) DESC,

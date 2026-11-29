@@ -21,7 +21,7 @@
 		ingredients?: RecipeIngredientResponse[];
 	};
 
-	let { recipe, ingredients }: Props = $props();
+	let { recipe, ingredients = [] }: Props = $props();
 
 	let name: string = $state(untrack(() => recipe?.name) ?? '');
 	let imageData: string | null = $state(null);

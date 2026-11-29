@@ -10,7 +10,6 @@ struct IngredientPayload {
     pub ingredient_category_code: IngredientCategoryCode,
     pub name: String,
     pub name_plural: String,
-    pub alias: Option<String>,
 }
 
 impl From<IngredientSearch> for IngredientResponse {
@@ -20,7 +19,6 @@ impl From<IngredientSearch> for IngredientResponse {
             ingredient_category_code: value.ingredient_category_code,
             name: value.name,
             name_plural: value.name_plural,
-            alias: value.alias,
         }
     }
 }

@@ -10,5 +10,4 @@ pub struct IngredientSearch {
     pub ingredient_category_code: IngredientCategoryCode,
     pub name: String,
     pub name_plural: String,
-    pub alias: Option<String>,
 }
