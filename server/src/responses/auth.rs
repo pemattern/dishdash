@@ -6,7 +6,7 @@ use serde::Serialize;
 
 use crate::{middleware::auth::REFRESH_TOKEN_COOKIE, responses::json};
 
-#[derive(Serialize, ts_rs::TS)]
+#[derive(utoipa::ToSchema, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = lib::BINDINGS_PATH, rename = "LoginSchema")]
 pub struct LoginResponse {
@@ -24,7 +24,7 @@ impl LoginResponse {
     }
 }
 
-#[derive(Serialize, ts_rs::TS)]
+#[derive(utoipa::ToSchema, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = lib::BINDINGS_PATH, rename = "RefreshSchema")]
 pub struct RefreshResponse {

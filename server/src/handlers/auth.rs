@@ -9,6 +9,7 @@ use crate::{
 };
 
 #[axum::debug_handler]
+#[utoipa::path(post, path = "/api/auth/login", responses((status = 200, body = LoginResponse)))]
 pub async fn login(
     State(state): State<AppState>,
     Extension(user): Extension<UserModel>,

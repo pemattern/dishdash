@@ -184,14 +184,14 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
         quote! {}
     } else {
         quote! {
-            #[derive(serde::Deserialize, ts_rs::TS, validator::Validate)]
+            #[derive(utoipa::ToSchema, serde::Deserialize, ts_rs::TS, validator::Validate)]
             #[serde(rename_all = "camelCase")]
             #[ts(export, export_to = lib::BINDINGS_PATH)]
             pub struct #post_name {
                 #(#post_fields,)*
             }
 
-            #[derive(serde::Deserialize, ts_rs::TS, validator::Validate)]
+            #[derive(utoipa::ToSchema, serde::Deserialize, ts_rs::TS, validator::Validate)]
             #[serde(rename_all = "camelCase")]
             #[ts(export, export_to = lib::BINDINGS_PATH)]
             pub struct #patch_name {
@@ -203,7 +203,7 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
     quote! {
         impl lib::Payload for #get_name {}
 
-        #[derive(serde::Serialize, ts_rs::TS)]
+        #[derive(utoipa::ToSchema, serde::Serialize, ts_rs::TS)]
         #[serde(rename_all = "camelCase")]
         #[ts(export, export_to = lib::BINDINGS_PATH)]
         pub struct #get_name {

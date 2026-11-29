@@ -21,6 +21,7 @@ use tower_http::{
     trace::{DefaultOnFailure, TraceLayer},
 };
 use tracing::{Level, Span, info, info_span};
+use utoipa_axum::router::OpenApiRouter;
 
 use crate::{
     error::{AppError, AppResult},
@@ -36,11 +37,10 @@ const STATIC_ASSETS_PATH: &str = "web/build";
 const INDEX_HTML: &str = "/index.html";
 
 pub fn app(state: AppState) -> Router {
-    Router::new()
+    let (router, open_api) = OpenApiRouter::new()
         .merge(api_router(state.clone()))
         .merge(data_router())
         .fallback_service(web_service())
-        .method_not_allowed_fallback(method_not_allowed_fallback)
         .layer(
             ServiceBuilder::new()
                 .layer(middleware::from_fn(handle_errors_middleware))
@@ -67,6 +67,11 @@ pub fn app(state: AppState) -> Router {
                 .layer(timeout_layer()),
         )
         .with_state(state)
+        .split_for_parts();
+    let router = router.method_not_allowed_fallback(method_not_allowed_fallback);
+    let json = open_api.to_pretty_json().unwrap();
+    let _ = std::fs::write("bindings/openapi.json", json);
+    router
 }
 
 fn compression_layer() -> CompressionLayer {
@@ -83,17 +88,17 @@ fn timeout_layer() -> TimeoutLayer {
     TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(5))
 }
 
-fn api_router(state: AppState) -> Router<AppState> {
-    Router::new().nest(
+fn api_router(state: AppState) -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().nest(
         API_PATH,
-        Router::new()
+        OpenApiRouter::new()
             .merge(auth::router(state.clone()))
             .merge(access_token_auth_router(state.clone())),
     )
 }
 
-fn access_token_auth_router(state: AppState) -> Router<AppState> {
-    Router::new()
+fn access_token_auth_router(state: AppState) -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
         .merge(ingredients::router())
         .merge(recipes::router())
         .merge(units::router())

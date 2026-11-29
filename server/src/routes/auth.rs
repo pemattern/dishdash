@@ -1,4 +1,5 @@
-use axum::{Router, middleware, routing::post};
+use axum::{middleware, routing::post};
+use utoipa_axum::router::OpenApiRouter;
 
 use crate::{
     handlers::auth::{login, logout, refresh},
@@ -11,17 +12,17 @@ const LOGIN_PATH: &str = "/login";
 const LOGOUT_PATH: &str = "/logout";
 const REFRESH_PATH: &str = "/refresh";
 
-pub fn router(state: AppState) -> Router<AppState> {
-    Router::new().nest(
+pub fn router(state: AppState) -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().nest(
         AUTH_PATH,
-        Router::new()
+        OpenApiRouter::new()
             .merge(basic_auth_router(state.clone()))
             .merge(refresh_token_auth_router(state.clone())),
     )
 }
 
-fn basic_auth_router(state: AppState) -> Router<AppState> {
-    Router::new()
+fn basic_auth_router(state: AppState) -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
         .route(LOGIN_PATH, post(login))
         .layer(middleware::from_fn_with_state(
             state,
@@ -29,8 +30,8 @@ fn basic_auth_router(state: AppState) -> Router<AppState> {
         ))
 }
 
-fn refresh_token_auth_router(state: AppState) -> Router<AppState> {
-    Router::new()
+fn refresh_token_auth_router(state: AppState) -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
         .route(REFRESH_PATH, post(refresh))
         .route(LOGOUT_PATH, post(logout))
         .layer(middleware::from_fn_with_state(

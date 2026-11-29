@@ -1,7 +1,5 @@
-use axum::{
-    Router,
-    routing::{get, post},
-};
+use axum::routing::{get, post};
+use utoipa_axum::router::OpenApiRouter;
 
 use crate::{
     handlers::{
@@ -18,17 +16,17 @@ use crate::{
 const INGREDIENTS_PATH: &str = "/ingredients";
 const INGREDIENT_CODE_PATH: &str = "/{ingredient_code}";
 
-pub fn router() -> Router<AppState> {
-    Router::new().nest(
+pub fn router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().nest(
         INGREDIENTS_PATH,
-        Router::new().route(EMPTY_PATH, get(search_ingredients)),
+        OpenApiRouter::new().route(EMPTY_PATH, get(search_ingredients)),
     )
 }
 
-pub fn recipe_ingredients_router() -> Router<AppState> {
-    Router::new().nest(
+pub fn recipe_ingredients_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().nest(
         INGREDIENTS_PATH,
-        Router::new()
+        OpenApiRouter::new()
             .route(
                 EMPTY_PATH,
                 get(get_recipe_ingredients)
