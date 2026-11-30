@@ -9,10 +9,12 @@ use crate::{
     },
     requests::{app_path::AppPath, validated_json::ValidatedJson},
     responses::{Delete, Get, Patch, Post},
+    routes::{RECIPE_ID_PATH, RECIPES_PATH},
     state::AppState,
 };
 
 #[axum::debug_handler]
+#[utoipa::path(get, path = RECIPE_ID_PATH, responses((status = OK, body = RecipeResponse)))]
 pub async fn get_recipe(
     State(state): State<AppState>,
     AppPath(id): AppPath<Uuid>,
@@ -22,6 +24,7 @@ pub async fn get_recipe(
 }
 
 #[axum::debug_handler]
+#[utoipa::path(get, path = RECIPES_PATH, responses((status = OK, body = Vec<RecipeResponse>)))]
 pub async fn get_all_recipes(
     State(state): State<AppState>,
 ) -> AppResult<Get<Many<RecipeResponse>>> {
@@ -30,6 +33,7 @@ pub async fn get_all_recipes(
 }
 
 #[axum::debug_handler]
+#[utoipa::path(post, path = RECIPES_PATH, responses((status = CREATED, body = RecipeResponse)))]
 pub async fn post_recipe(
     State(state): State<AppState>,
     ValidatedJson(recipe): ValidatedJson<CreateRecipeRequest>,
@@ -39,6 +43,7 @@ pub async fn post_recipe(
 }
 
 #[axum::debug_handler]
+#[utoipa::path(patch, path = RECIPES_PATH, responses((status = OK, body = RecipeResponse)))]
 pub async fn patch_recipe(
     State(state): State<AppState>,
     AppPath(id): AppPath<Uuid>,
@@ -49,6 +54,7 @@ pub async fn patch_recipe(
 }
 
 #[axum::debug_handler]
+#[utoipa::path(delete, path = RECIPES_PATH, responses((status = NO_CONTENT)))]
 pub async fn delete_recipe(
     State(state): State<AppState>,
     AppPath(id): AppPath<Uuid>,

@@ -1,28 +1,28 @@
-use axum::routing::get;
-use utoipa_axum::router::OpenApiRouter;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
     handlers::{
         recipe_ingredients::{
-            get_recipe_ingredients, patch_recipe_ingredients, post_recipe_ingredients,
+            __path_get_recipe_ingredients, __path_patch_recipe_ingredients,
+            __path_post_recipe_ingredients, get_recipe_ingredients, patch_recipe_ingredients,
+            post_recipe_ingredients,
         },
-        recipes::{delete_recipe, get_all_recipes, get_recipe, patch_recipe, post_recipe},
+        recipes::{
+            __path_delete_recipe, __path_get_all_recipes, __path_get_recipe, __path_patch_recipe,
+            __path_post_recipe, delete_recipe, get_all_recipes, get_recipe, patch_recipe,
+            post_recipe,
+        },
     },
-    routes::{RECIPE_ID_PATH, RECIPE_INGREDIENTS_PATH, RECIPES_PATH},
     state::AppState,
 };
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .route(RECIPES_PATH, get(get_all_recipes).post(post_recipe))
-        .route(
-            RECIPE_ID_PATH,
-            get(get_recipe).patch(patch_recipe).delete(delete_recipe),
-        )
-        .route(
-            RECIPE_INGREDIENTS_PATH,
-            get(get_recipe_ingredients)
-                .post(post_recipe_ingredients)
-                .patch(patch_recipe_ingredients),
-        )
+        .routes(routes!(get_all_recipes, post_recipe))
+        .routes(routes!(get_recipe, patch_recipe, delete_recipe))
+        .routes(routes!(
+            get_recipe_ingredients,
+            post_recipe_ingredients,
+            patch_recipe_ingredients
+        ))
 }
