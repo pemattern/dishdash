@@ -24,7 +24,7 @@ pub async fn get_user(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = ME_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)))]
+#[utoipa::path(get, path = ME_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)), security(("access_token" = [])))]
 pub async fn get_me(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,

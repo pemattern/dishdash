@@ -31,7 +31,8 @@ export default defineConfig({
 	server: {
 		proxy: {
 			'/api': 'http://0.0.0.0:3000',
-			'/data': 'http://0.0.0.0:3000'
+			'/data': 'http://0.0.0.0:3000',
+			'/docs': 'http://0.0.0.0:3000'
 		}
 	}
 });

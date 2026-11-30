@@ -22,8 +22,15 @@ use tower_http::{
     trace::{DefaultOnFailure, TraceLayer},
 };
 use tracing::{Level, Span, info, info_span};
-use utoipa::openapi::ContactBuilder;
+use utoipa::{
+    Modify,
+    openapi::{
+        ContactBuilder,
+        security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme},
+    },
+};
 use utoipa_axum::router::OpenApiRouter;
+use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     error::{AppError, AppResult},
@@ -34,6 +41,7 @@ use crate::{
 
 const API_PATH: &str = "/api";
 const DATA_PATH: &str = "/data";
+const DOCS_PATH: &str = "/docs";
 
 const STATIC_ASSETS_PATH: &str = "web/build";
 const INDEX_HTML: &str = "/index.html";
@@ -54,6 +62,36 @@ pub const UNITS_PATH: &str = concatcp!(API_PATH, "/units");
 pub const USERS_PATH: &str = concatcp!(API_PATH, "/users");
 pub const ME_PATH: &str = concatcp!(USERS_PATH, "/me");
 pub const USER_ID_PATH: &str = concatcp!(USERS_PATH, "/{user_id}");
+
+pub struct SecurityAddon;
+
+impl Modify for SecurityAddon {
+    fn modify(&self, open_api: &mut utoipa::openapi::OpenApi) {
+        let components = open_api.components.get_or_insert_default();
+        components.add_security_scheme(
+            "basic_auth",
+            SecurityScheme::Http(
+                HttpBuilder::new()
+                    .scheme(HttpAuthScheme::Basic)
+                    .description(Some("Username and password"))
+                    .build(),
+            ),
+        );
+        components.add_security_scheme(
+            "access_token",
+            SecurityScheme::Http(
+                HttpBuilder::new()
+                    .scheme(HttpAuthScheme::Bearer)
+                    .bearer_format("JWT")
+                    .build(),
+            ),
+        );
+        components.add_security_scheme(
+            "refresh_token",
+            SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::new("refresh_token"))),
+        )
+    }
+}
 
 pub fn app(state: AppState) -> Router {
     let (router, mut open_api) = OpenApiRouter::new()
@@ -87,7 +125,6 @@ pub fn app(state: AppState) -> Router {
         )
         .with_state(state)
         .split_for_parts();
-    let router = router.method_not_allowed_fallback(method_not_allowed_fallback);
     open_api.info.title = "dishdash REST API".into();
     open_api.info.description = Some("REST API documentation for dishdash clients.".into());
     open_api.info.version = "0.1.0".into();
@@ -99,8 +136,12 @@ pub fn app(state: AppState) -> Router {
             .extensions(None)
             .build(),
     );
+    SecurityAddon.modify(&mut open_api);
     let json = open_api.to_pretty_json().unwrap();
-    let _ = std::fs::write("bindings/openapi.json", json);
+    let _ = std::fs::write("server/data/openapi.json", json);
+    let router = router
+        .merge(SwaggerUi::new(DOCS_PATH).url("/data/openapi.json", open_api))
+        .method_not_allowed_fallback(method_not_allowed_fallback);
     router
 }
 
