@@ -3,6 +3,7 @@ use axum::{
     http::request::Parts,
 };
 use serde::Deserialize;
+use utoipa::IntoParams;
 
 use crate::{error::AppError, requests::constants::LocaleCode};
 
@@ -14,12 +15,15 @@ fn default_limit() -> i64 {
     10
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct SearchQuery {
     pub q: String,
     #[serde(default = "default_locale")]
+    #[param(required = false)]
     pub locale_code: LocaleCode,
     #[serde(default = "default_limit")]
+    #[param(required = false)]
     pub limit: i64,
 }
 

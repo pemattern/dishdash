@@ -23,7 +23,7 @@ use tower_http::{
 };
 use tracing::{Level, Span, info, info_span};
 use utoipa::{
-    Modify,
+    Modify, PartialSchema,
     openapi::{
         ContactBuilder,
         security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme},
@@ -35,6 +35,7 @@ use utoipa_swagger_ui::SwaggerUi;
 use crate::{
     error::{AppError, AppResult},
     middleware::{auth::validate_access_token_middleware, errors::handle_errors_middleware},
+    requests::constants::LocaleCode,
     routes::data::data_router,
     state::AppState,
 };
@@ -63,11 +64,15 @@ pub const USERS_PATH: &str = concatcp!(API_PATH, "/users");
 pub const ME_PATH: &str = concatcp!(USERS_PATH, "/me");
 pub const USER_ID_PATH: &str = concatcp!(USERS_PATH, "/{user_id}");
 
-pub struct SecurityAddon;
+pub struct Mods;
 
-impl Modify for SecurityAddon {
+impl Modify for Mods {
     fn modify(&self, open_api: &mut utoipa::openapi::OpenApi) {
         let components = open_api.components.get_or_insert_default();
+        components
+            .schemas
+            .insert("LocaleCode".into(), LocaleCode::schema());
+
         components.add_security_scheme(
             "basic_auth",
             SecurityScheme::Http(
@@ -136,7 +141,7 @@ pub fn app(state: AppState) -> Router {
             .extensions(None)
             .build(),
     );
-    SecurityAddon.modify(&mut open_api);
+    Mods.modify(&mut open_api);
     let json = open_api.to_pretty_json().unwrap();
     let _ = std::fs::write("server/data/openapi.json", json);
     let router = router

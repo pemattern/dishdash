@@ -12,7 +12,14 @@ use crate::{
 const INGREDIENTS_TAG: &str = "Ingredients";
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = INGREDIENTS_PATH, tag = INGREDIENTS_TAG, responses((status = OK, body = Vec<IngredientResponse>)), security(("bearer_auth" = [])))]
+#[utoipa::path(
+    get,
+    path = INGREDIENTS_PATH,
+    params(("access_token", Header, description = "Bearer token header"), SearchQuery),
+    responses((status = OK, body = Vec<IngredientResponse>)),
+    security(("bearer_auth" = [])),
+    tag = INGREDIENTS_TAG,
+)]
 pub async fn search_ingredients(
     State(state): State<AppState>,
     search_query: SearchQuery,

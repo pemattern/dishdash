@@ -12,7 +12,15 @@ use crate::{
 const AUTH_TAG: &str = "Auth";
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = LOGIN_PATH, tag = AUTH_TAG, responses((status = OK, body = LoginResponse)), security(("basic_auth" = [])))]
+#[utoipa::path(
+    post,
+    path = LOGIN_PATH,
+    params(("authorization", Header, description = "Basic auth header")),
+    responses((status = OK, body = LoginResponse)),
+    security(("basic_auth" = [])),
+    description = "Login using email and password to receive an access token and a refresh token.",
+    tag = AUTH_TAG,
+)]
 pub async fn login(
     State(state): State<AppState>,
     Extension(user): Extension<UserModel>,
@@ -26,7 +34,15 @@ pub async fn login(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = REFRESH_PATH, tag = AUTH_TAG, responses((status = OK, body = RefreshResponse)), security(("refresh_token" = [])))]
+#[utoipa::path(
+    post,
+    path = REFRESH_PATH,
+    params(("refresh_token", Cookie, description = "Refresh token cookie")),
+    responses((status = OK, body = RefreshResponse)),
+    security(("refresh_token" = [])),
+    description = "Get a new refresh token using a valid refresh token.",
+    tag = AUTH_TAG,
+)]
 pub async fn refresh(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,
@@ -40,7 +56,15 @@ pub async fn refresh(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = LOGOUT_PATH, tag = AUTH_TAG, responses((status = NO_CONTENT)), security(("refresh_token" = [])))]
+#[utoipa::path(
+    post,
+    path = LOGOUT_PATH,
+    params(("refresh_token", Cookie, description = "Refresh token cookie")),
+    responses((status = NO_CONTENT)),
+    security(("refresh_token" = [])),
+    description = "Logout by removing the refresh token cookie.",
+    tag = AUTH_TAG,
+)]
 pub async fn logout(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,
