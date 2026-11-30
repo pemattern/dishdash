@@ -1,10 +1,12 @@
-use axum::{middleware, routing::post};
-use utoipa_axum::router::OpenApiRouter;
+use crate::handlers::auth::__path_login;
+use crate::handlers::auth::__path_logout;
+use crate::handlers::auth::__path_refresh;
+use axum::middleware;
+use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
     handlers::auth::{login, logout, refresh},
     middleware::auth::{validate_basic_auth_middleware, validate_refresh_token_middleware},
-    routes::{LOGIN_PATH, LOGOUT_PATH, REFRESH_PATH},
     state::AppState,
 };
 
@@ -16,7 +18,7 @@ pub fn router(state: AppState) -> OpenApiRouter<AppState> {
 
 fn basic_auth_router(state: AppState) -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .route(LOGIN_PATH, post(login))
+        .routes(routes!(login))
         .layer(middleware::from_fn_with_state(
             state,
             validate_basic_auth_middleware,
@@ -25,8 +27,8 @@ fn basic_auth_router(state: AppState) -> OpenApiRouter<AppState> {
 
 fn refresh_token_auth_router(state: AppState) -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .route(REFRESH_PATH, post(refresh))
-        .route(LOGOUT_PATH, post(logout))
+        .routes(routes!(refresh))
+        .routes(routes!(logout))
         .layer(middleware::from_fn_with_state(
             state,
             validate_refresh_token_middleware,

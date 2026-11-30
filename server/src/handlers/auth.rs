@@ -5,11 +5,12 @@ use crate::{
     error::AppResult,
     models::{RefreshTokenModel, UserModel},
     responses::auth::{LoginResponse, LogoutResponse, RefreshResponse},
+    routes::{LOGIN_PATH, LOGOUT_PATH, REFRESH_PATH},
     state::AppState,
 };
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = "/api/auth/login", responses((status = 200, body = LoginResponse)))]
+#[utoipa::path(post, path = LOGIN_PATH, responses((status = 200, body = LoginResponse)))]
 pub async fn login(
     State(state): State<AppState>,
     Extension(user): Extension<UserModel>,
@@ -23,6 +24,7 @@ pub async fn login(
 }
 
 #[axum::debug_handler]
+#[utoipa::path(post, path = REFRESH_PATH, responses((status = 200, body = RefreshResponse)))]
 pub async fn refresh(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,
@@ -36,6 +38,7 @@ pub async fn refresh(
 }
 
 #[axum::debug_handler]
+#[utoipa::path(post, path = LOGOUT_PATH, responses((status = 200)))]
 pub async fn logout(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,

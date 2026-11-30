@@ -38,9 +38,9 @@ const STATIC_ASSETS_PATH: &str = "web/build";
 const INDEX_HTML: &str = "/index.html";
 
 const AUTH_PATH: &str = concatcp!(API_PATH, "/auth");
-const LOGIN_PATH: &str = concatcp!(AUTH_PATH, "/login");
-const LOGOUT_PATH: &str = concatcp!(AUTH_PATH, "/logout");
-const REFRESH_PATH: &str = concatcp!(AUTH_PATH, "/refresh");
+pub const LOGIN_PATH: &str = concatcp!(AUTH_PATH, "/login");
+pub const LOGOUT_PATH: &str = concatcp!(AUTH_PATH, "/logout");
+pub const REFRESH_PATH: &str = concatcp!(AUTH_PATH, "/refresh");
 
 const INGREDIENTS_PATH: &str = concatcp!(API_PATH, "/ingredients");
 
