@@ -22,6 +22,7 @@ use tower_http::{
     trace::{DefaultOnFailure, TraceLayer},
 };
 use tracing::{Level, Span, info, info_span};
+use utoipa::openapi::ContactBuilder;
 use utoipa_axum::router::OpenApiRouter;
 
 use crate::{
@@ -55,7 +56,7 @@ pub const ME_PATH: &str = concatcp!(USERS_PATH, "/me");
 pub const USER_ID_PATH: &str = concatcp!(USERS_PATH, "/{user_id}");
 
 pub fn app(state: AppState) -> Router {
-    let (router, open_api) = OpenApiRouter::new()
+    let (router, mut open_api) = OpenApiRouter::new()
         .merge(api_router(state.clone()))
         .merge(data_router())
         .fallback_service(web_service())
@@ -87,6 +88,17 @@ pub fn app(state: AppState) -> Router {
         .with_state(state)
         .split_for_parts();
     let router = router.method_not_allowed_fallback(method_not_allowed_fallback);
+    open_api.info.title = "dishdash REST API".into();
+    open_api.info.description = Some("REST API documentation for dishdash clients.".into());
+    open_api.info.version = "0.1.0".into();
+    open_api.info.contact = Some(
+        ContactBuilder::new()
+            .name(Some(String::from("Paul Mattern")))
+            .email(None::<String>)
+            .url(None::<String>)
+            .extensions(None)
+            .build(),
+    );
     let json = open_api.to_pretty_json().unwrap();
     let _ = std::fs::write("bindings/openapi.json", json);
     router

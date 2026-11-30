@@ -1,11 +1,8 @@
-use crate::handlers::auth::__path_login;
-use crate::handlers::auth::__path_logout;
-use crate::handlers::auth::__path_refresh;
 use axum::middleware;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
-    handlers::auth::{login, logout, refresh},
+    handlers::auth::{__path_login, __path_logout, __path_refresh, login, logout, refresh},
     middleware::auth::{validate_basic_auth_middleware, validate_refresh_token_middleware},
     state::AppState,
 };
