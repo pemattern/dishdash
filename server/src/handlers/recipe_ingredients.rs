@@ -15,8 +15,10 @@ use crate::{
     state::AppState,
 };
 
+const RECIPE_INGREDIENTS_TAG: &str = "Recipe Ingredients";
+
 #[axum::debug_handler]
-#[utoipa::path(get, path = RECIPE_INGREDIENTS_PATH, responses((status = OK, body = Vec<RecipeIngredientResponse>)))]
+#[utoipa::path(get, path = RECIPE_INGREDIENTS_PATH, tag = RECIPE_INGREDIENTS_TAG, responses((status = OK, body = Vec<RecipeIngredientResponse>)))]
 pub async fn get_recipe_ingredients(
     State(state): State<AppState>,
     AppPath(recipe_id): AppPath<Uuid>,
@@ -42,7 +44,7 @@ pub async fn post_recipe_ingredient(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = RECIPE_INGREDIENTS_PATH, responses((status = CREATED, body = Vec<RecipeIngredientResponse>)))]
+#[utoipa::path(post, path = RECIPE_INGREDIENTS_PATH, tag = RECIPE_INGREDIENTS_TAG, responses((status = CREATED, body = Vec<RecipeIngredientResponse>)))]
 pub async fn post_recipe_ingredients(
     State(state): State<AppState>,
     AppPath(recipe_id): AppPath<Uuid>,
@@ -69,7 +71,7 @@ pub async fn patch_recipe_ingredient(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(patch, path = RECIPE_INGREDIENTS_PATH, responses((status = OK, body = Vec<RecipeIngredientResponse>)))]
+#[utoipa::path(patch, path = RECIPE_INGREDIENTS_PATH, tag = RECIPE_INGREDIENTS_TAG, responses((status = OK, body = Vec<RecipeIngredientResponse>)))]
 pub async fn patch_recipe_ingredients(
     State(state): State<AppState>,
     AppPath(recipe_id): AppPath<Uuid>,

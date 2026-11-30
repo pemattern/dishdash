@@ -11,8 +11,10 @@ use crate::{
     state::AppState,
 };
 
+const USERS_TAG: &str = "Users";
+
 #[axum::debug_handler]
-#[utoipa::path(get, path = USER_ID_PATH, responses((status = OK, body = UserResponse)))]
+#[utoipa::path(get, path = USER_ID_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)))]
 pub async fn get_user(
     State(state): State<AppState>,
     AppPath(id): AppPath<Uuid>,
@@ -22,7 +24,7 @@ pub async fn get_user(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = ME_PATH, responses((status = OK, body = UserResponse)))]
+#[utoipa::path(get, path = ME_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)))]
 pub async fn get_me(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -33,7 +35,7 @@ pub async fn get_me(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = USERS_PATH, responses((status = CREATED, body = UserResponse)))]
+#[utoipa::path(post, path = USERS_PATH, tag = USERS_TAG, responses((status = CREATED, body = UserResponse)))]
 pub async fn post_user(
     State(state): State<AppState>,
     ValidatedJson(user): ValidatedJson<CreateUserRequest>,
@@ -43,7 +45,7 @@ pub async fn post_user(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(patch, path = USER_ID_PATH, responses((status = OK, body = UserResponse)))]
+#[utoipa::path(patch, path = USER_ID_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)))]
 pub async fn patch_user(
     State(state): State<AppState>,
     AppPath(id): AppPath<Uuid>,
@@ -54,7 +56,7 @@ pub async fn patch_user(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(delete, path = USER_ID_PATH, responses((status = NO_CONTENT)))]
+#[utoipa::path(delete, path = USER_ID_PATH, tag = USERS_TAG, responses((status = NO_CONTENT)))]
 pub async fn delete_user(
     State(state): State<AppState>,
     AppPath(id): AppPath<Uuid>,

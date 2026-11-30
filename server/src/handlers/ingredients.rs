@@ -9,8 +9,10 @@ use crate::{
     state::AppState,
 };
 
+const INGREDIENTS_TAG: &str = "Ingredients";
+
 #[axum::debug_handler]
-#[utoipa::path(get, path = INGREDIENTS_PATH, responses((status = OK, body = Vec<IngredientResponse>)))]
+#[utoipa::path(get, path = INGREDIENTS_PATH, tag = INGREDIENTS_TAG, responses((status = OK, body = Vec<IngredientResponse>)))]
 pub async fn search_ingredients(
     State(state): State<AppState>,
     search_query: SearchQuery,
