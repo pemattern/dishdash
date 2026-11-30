@@ -42,17 +42,17 @@ pub const LOGIN_PATH: &str = concatcp!(AUTH_PATH, "/login");
 pub const LOGOUT_PATH: &str = concatcp!(AUTH_PATH, "/logout");
 pub const REFRESH_PATH: &str = concatcp!(AUTH_PATH, "/refresh");
 
-const INGREDIENTS_PATH: &str = concatcp!(API_PATH, "/ingredients");
+pub const INGREDIENTS_PATH: &str = concatcp!(API_PATH, "/ingredients");
 
-const RECIPES_PATH: &str = concatcp!(API_PATH, "/recipes");
-const RECIPE_ID_PATH: &str = concatcp!(RECIPES_PATH, "/{recipe_id}");
-const RECIPE_INGREDIENTS_PATH: &str = concatcp!(RECIPE_ID_PATH, "/ingredients");
+pub const RECIPES_PATH: &str = concatcp!(API_PATH, "/recipes");
+pub const RECIPE_ID_PATH: &str = concatcp!(RECIPES_PATH, "/{recipe_id}");
+pub const RECIPE_INGREDIENTS_PATH: &str = concatcp!(RECIPE_ID_PATH, "/ingredients");
 
-const UNITS_PATH: &str = concatcp!(API_PATH, "/units");
+pub const UNITS_PATH: &str = concatcp!(API_PATH, "/units");
 
-const USERS_PATH: &str = concatcp!(API_PATH, "/users");
-const ME_PATH: &str = concatcp!(USERS_PATH, "/me");
-const USER_ID_PATH: &str = concatcp!(USERS_PATH, "/{user_id}");
+pub const USERS_PATH: &str = concatcp!(API_PATH, "/users");
+pub const ME_PATH: &str = concatcp!(USERS_PATH, "/me");
+pub const USER_ID_PATH: &str = concatcp!(USERS_PATH, "/{user_id}");
 
 pub fn app(state: AppState) -> Router {
     let (router, open_api) = OpenApiRouter::new()

@@ -53,10 +53,74 @@
           }
         }
       }
+    },
+    "/api/ingredients": {
+      "get": {
+        "operationId": "search_ingredients",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "IngredientCategoryCode": {
+        "type": "string",
+        "enum": [
+          "baking-ingredients",
+          "canned-preserved",
+          "dairy-eggs",
+          "flavor-enhancer",
+          "fruits",
+          "grains-cereal",
+          "herbs-spices",
+          "legumes",
+          "liquids",
+          "meat",
+          "nuts-seeds",
+          "oils-fats",
+          "plant-based-proteins",
+          "sauces-condiments",
+          "seafood",
+          "sweeteners",
+          "vegetables"
+        ]
+      },
+      "IngredientResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "ingredientCategoryCode",
+          "name",
+          "namePlural"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "ingredientCategoryCode": {
+            "$ref": "#/components/schemas/IngredientCategoryCode"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namePlural": {
+            "type": "string"
+          }
+        }
+      },
       "LoginResponse": {
         "type": "object",
         "required": [

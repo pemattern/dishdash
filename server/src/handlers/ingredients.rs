@@ -5,10 +5,12 @@ use crate::{
     payloads::{Many, ingredient::IngredientResponse},
     requests::search_query::SearchQuery,
     responses::Get,
+    routes::INGREDIENTS_PATH,
     state::AppState,
 };
 
 #[axum::debug_handler]
+#[utoipa::path(get, path = INGREDIENTS_PATH, responses((status = OK, body = Vec<IngredientResponse>)))]
 pub async fn search_ingredients(
     State(state): State<AppState>,
     search_query: SearchQuery,

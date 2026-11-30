@@ -10,7 +10,7 @@ use crate::{
 };
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = LOGIN_PATH, responses((status = 200, body = LoginResponse)))]
+#[utoipa::path(post, path = LOGIN_PATH, responses((status = OK, body = LoginResponse)))]
 pub async fn login(
     State(state): State<AppState>,
     Extension(user): Extension<UserModel>,
@@ -24,7 +24,7 @@ pub async fn login(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = REFRESH_PATH, responses((status = 200, body = RefreshResponse)))]
+#[utoipa::path(post, path = REFRESH_PATH, responses((status = OK, body = RefreshResponse)))]
 pub async fn refresh(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,
@@ -38,7 +38,7 @@ pub async fn refresh(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = LOGOUT_PATH, responses((status = 200)))]
+#[utoipa::path(post, path = LOGOUT_PATH, responses((status = OK)))]
 pub async fn logout(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,
