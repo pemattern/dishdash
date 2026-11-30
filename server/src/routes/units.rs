@@ -1,13 +1,8 @@
 use axum::routing::get;
 use utoipa_axum::router::OpenApiRouter;
 
-use crate::{handlers::units::get_units, routes::EMPTY_PATH, state::AppState};
-
-const UNITS_PATH: &str = "/units";
+use crate::{handlers::units::get_units, routes::UNITS_PATH, state::AppState};
 
 pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().nest(
-        UNITS_PATH,
-        OpenApiRouter::new().route(EMPTY_PATH, get(get_units)),
-    )
+    OpenApiRouter::new().route(UNITS_PATH, get(get_units))
 }

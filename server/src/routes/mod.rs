@@ -12,6 +12,7 @@ use axum::{
     http::{Request, Response, StatusCode},
     middleware,
 };
+use const_format::concatcp;
 use tower::ServiceBuilder;
 use tower_http::{
     CompressionLevel,
@@ -31,10 +32,27 @@ use crate::{
 };
 
 const API_PATH: &str = "/api";
-const EMPTY_PATH: &str = "/";
+const DATA_PATH: &str = "/data";
 
 const STATIC_ASSETS_PATH: &str = "web/build";
 const INDEX_HTML: &str = "/index.html";
+
+const AUTH_PATH: &str = concatcp!(API_PATH, "/auth");
+const LOGIN_PATH: &str = concatcp!(AUTH_PATH, "/login");
+const LOGOUT_PATH: &str = concatcp!(AUTH_PATH, "/logout");
+const REFRESH_PATH: &str = concatcp!(AUTH_PATH, "/refresh");
+
+const INGREDIENTS_PATH: &str = concatcp!(API_PATH, "/ingredients");
+
+const RECIPES_PATH: &str = concatcp!(API_PATH, "/recipes");
+const RECIPE_ID_PATH: &str = concatcp!(RECIPES_PATH, "/{recipe_id}");
+const RECIPE_INGREDIENTS_PATH: &str = concatcp!(RECIPE_ID_PATH, "/ingredients");
+
+const UNITS_PATH: &str = concatcp!(API_PATH, "/units");
+
+const USERS_PATH: &str = concatcp!(API_PATH, "/users");
+const ME_PATH: &str = concatcp!(USERS_PATH, "/me");
+const USER_ID_PATH: &str = concatcp!(USERS_PATH, "/{user_id}");
 
 pub fn app(state: AppState) -> Router {
     let (router, open_api) = OpenApiRouter::new()
@@ -89,12 +107,9 @@ fn timeout_layer() -> TimeoutLayer {
 }
 
 fn api_router(state: AppState) -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().nest(
-        API_PATH,
-        OpenApiRouter::new()
-            .merge(auth::router(state.clone()))
-            .merge(access_token_auth_router(state.clone())),
-    )
+    OpenApiRouter::new()
+        .merge(auth::router(state.clone()))
+        .merge(access_token_auth_router(state.clone()))
 }
 
 fn access_token_auth_router(state: AppState) -> OpenApiRouter<AppState> {

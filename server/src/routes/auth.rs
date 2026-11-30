@@ -4,21 +4,14 @@ use utoipa_axum::router::OpenApiRouter;
 use crate::{
     handlers::auth::{login, logout, refresh},
     middleware::auth::{validate_basic_auth_middleware, validate_refresh_token_middleware},
+    routes::{LOGIN_PATH, LOGOUT_PATH, REFRESH_PATH},
     state::AppState,
 };
 
-const AUTH_PATH: &str = "/auth";
-const LOGIN_PATH: &str = "/login";
-const LOGOUT_PATH: &str = "/logout";
-const REFRESH_PATH: &str = "/refresh";
-
 pub fn router(state: AppState) -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().nest(
-        AUTH_PATH,
-        OpenApiRouter::new()
-            .merge(basic_auth_router(state.clone()))
-            .merge(refresh_token_auth_router(state.clone())),
-    )
+    OpenApiRouter::new()
+        .merge(basic_auth_router(state.clone()))
+        .merge(refresh_token_auth_router(state.clone()))
 }
 
 fn basic_auth_router(state: AppState) -> OpenApiRouter<AppState> {
