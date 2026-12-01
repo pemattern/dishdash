@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { mealTypeLabelMap } from '#lib/const/maps.ts';
-	import type { RecipeResponse } from '$bindings';
 	import { LucideSoup } from '@lucide/svelte';
 	import Badge from './Badge.svelte';
 	import { routes } from '#lib/const/routes.ts';
 	import { resolve } from '$app/paths';
 	import EditButton from './Buttons/EditButton.svelte';
+	import type { RecipeResponse } from '#lib/api/client.ts';
 
 	type Props = {
 		recipe: RecipeResponse;

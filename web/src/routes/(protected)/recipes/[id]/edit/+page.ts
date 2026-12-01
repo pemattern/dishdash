@@ -1,10 +1,10 @@
-import { api } from '#lib/api/instance.ts';
+import { getRecipe, getRecipeIngredients } from '#lib/api/client.js';
 
 export async function load({ params }) {
 	try {
 		const [recipe, ingredients] = await Promise.all([
-			api.recipes.getById(params.id),
-			api.recipes.getIngredientsById(params.id)
+			getRecipe(params.id),
+			getRecipeIngredients(params.id)
 		]);
 		return { recipe, ingredients };
 	} catch (error) {

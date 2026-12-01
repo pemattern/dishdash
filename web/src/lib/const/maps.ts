@@ -1,5 +1,5 @@
+import type { MealTypeCode } from '#lib/api/client.ts';
 import { m } from '#lib/paraglide/messages.js';
-import type { MealTypeCode } from '$bindings';
 
 export const mealTypeLabelMap = new Map<MealTypeCode, string>([
 	['breakfast', m.breakfast()],

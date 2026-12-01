@@ -1,6 +1,6 @@
 <script lang="ts">
+	import type { MealTypeCode } from '#lib/api/client.ts';
 	import { mealTypeLabelMap } from '#lib/const/maps.ts';
-	import type { MealTypeCode } from '$bindings';
 	import Badge from './Badge.svelte';
 	import Label from './Label.svelte';
 

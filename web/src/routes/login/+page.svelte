@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { api } from '#lib/api/instance.ts';
+	import { login } from '#lib/api/client.ts';
 	import Input from '#lib/components/Input.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { routes } from '#lib/const/routes.ts';
+	import { appState } from '#lib/state.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
@@ -14,7 +15,19 @@
 		event.preventDefault();
 		error = '';
 		try {
-			await api.auth.login(email, password);
+			let token = btoa(`${email}:${password}`);
+			let response = await login({
+				headers: {
+					authorization: `Basic ${token}`
+				}
+			});
+			console.log('Response:', response);
+			console.log('Type:', typeof response);
+			console.log('Constructor:', response?.constructor?.name);
+			console.log('Keys:', Object.keys(response ?? {}));
+			console.log('Has accessToken:', 'accessToken' in response);
+			console.log('Direct property:', response['accessToken']);
+			appState.accessToken = response.accessToken;
 			await goto(resolve(routes.home));
 		} catch (err) {
 			console.log(error);

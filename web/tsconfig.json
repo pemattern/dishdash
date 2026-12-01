@@ -3,13 +3,7 @@
 	"compilerOptions": {
 		"strict": true,
 		"types": ["$app/types", "node"],
-		"baseUrl": ".",
-		"module": "esnext",
-		"moduleResolution": "bundler",
-		"paths": {
-      "$bindings": ["../bindings/index.ts"]
-    },
-    "noUncheckedIndexedAccess": true,
+		"baseUrl": "."
 	},
 	"include": ["src", "vite.config.ts"]
 }

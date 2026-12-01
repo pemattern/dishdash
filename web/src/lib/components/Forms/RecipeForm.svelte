@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { api } from '#lib/api/instance.ts';
+	import {
+		postRecipe,
+		type CreateRecipeRequest,
+		type MealTypeCode,
+		type RecipeIngredientResponse,
+		type RecipeResponse
+	} from '#lib/api/client.ts';
 	import ImageUpload from '#lib/components/ImageUpload.svelte';
 	import IngredientsEditor from '#lib/components/IngredientsEditor.svelte';
 	import Input from '#lib/components/Input.svelte';
@@ -8,12 +14,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type {
-		CreateRecipeRequest,
-		MealTypeCode,
-		RecipeIngredientResponse,
-		RecipeResponse
-	} from '$bindings';
 	import { untrack } from 'svelte';
 
 	type Props = {
@@ -55,7 +55,7 @@
 			mealTypes
 		};
 		try {
-			const recipeResponse = await api.recipes.create(request);
+			const recipeResponse = await postRecipe(request);
 			// const recipeIngredientResponse = await api.recipes.createIngredients();
 			await goto(resolve(routes.recipe, { id: recipeResponse.id }));
 		} catch (err) {

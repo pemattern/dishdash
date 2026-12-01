@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { api } from '#lib/api/instance.ts';
 	import { routes } from '#lib/const/routes.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { goto } from '$app/navigation';
@@ -7,7 +6,7 @@
 	import MasterSearch from './MasterSearch.svelte';
 
 	async function logout() {
-		await api.auth.logout();
+		await logout();
 		await goto(resolve(routes.login));
 	}
 </script>

@@ -1,4 +1,4 @@
-import { api } from './api/instance';
+import { getUnits } from './api/client';
 import type { Unit } from './types/unit';
 
 type AppState = {
@@ -31,7 +31,7 @@ export const appState = {
 	},
 
 	async init() {
-		const units = await api.units.getAll();
+		const units = await getUnits();
 		state = {
 			...state,
 			units

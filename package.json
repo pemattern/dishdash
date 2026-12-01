@@ -4,7 +4,10 @@
   "description": "shares tooling across the workspace",
   "scripts": {
     "dev": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run dev\" \"nodemon --watch server --ext rs,toml --exec 'cargo test --lib export_bindings && cargo run -p server'\"",
-    "prod": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run build\" \"cargo run --release -p server\""
+    "prod": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run build\" \"cargo run --release -p server\"",
+    "generate": "oazapfts data/openapi.json web/src/lib/api/client.ts --optimistic"
+
+
   },
   "devDependencies": {
     "concurrently": "^10.0.6",
@@ -12,5 +15,8 @@
     "prettier": "^3.9.10",
     "prettier-plugin-svelte": "^4.1.1",
     "prettier-plugin-tailwindcss": "^0.8.1"
+  },
+  "dependencies": {
+    "oazapfts": "^7.5.0"
   }
 }

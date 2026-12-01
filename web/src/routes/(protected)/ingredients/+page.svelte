@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { users } from '#lib/api/users.ts';
-	import type { UserSchema } from '$bindings';
+	import { getMe, type UserResponse } from '#lib/api/client.ts';
 	import { onMount } from 'svelte';
 
-	let user = $state<UserSchema>();
+	let user = $state<UserResponse>();
 
 	onMount(async () => {
-		user = await users.me();
+		user = await getMe();
 	});
 </script>
 
