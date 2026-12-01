@@ -143,7 +143,7 @@ pub fn app(state: AppState) -> Router {
     );
     Mods.modify(&mut open_api);
     let json = open_api.to_pretty_json().unwrap();
-    let _ = std::fs::write("server/data/openapi.json", json);
+    let _ = std::fs::write("data/openapi.json", json);
     let router = router
         .merge(SwaggerUi::new(DOCS_PATH).url("/data/openapi.json", open_api))
         .method_not_allowed_fallback(method_not_allowed_fallback);

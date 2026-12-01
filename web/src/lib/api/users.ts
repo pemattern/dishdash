@@ -1,8 +1,8 @@
-import type { UserSchema } from '$bindings';
+import type { UserResponse } from '$bindings';
 import { methods } from './client';
 
 const usersPath = '/users';
 
 export const users = {
-	me: () => methods.get<UserSchema>(`${usersPath}/me`)
+	me: () => methods.get<UserResponse>(`${usersPath}/me`)
 };
