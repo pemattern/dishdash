@@ -15,7 +15,7 @@ const INGREDIENTS_TAG: &str = "Ingredients";
 #[utoipa::path(
     get,
     path = INGREDIENTS_PATH,
-    params(("access_token", Header, description = "Bearer token header"), SearchQuery),
+    params(SearchQuery),
     responses((status = OK, body = Vec<IngredientResponse>)),
     security(("bearer_auth" = [])),
     tag = INGREDIENTS_TAG,

@@ -15,7 +15,6 @@ const AUTH_TAG: &str = "Auth";
 #[utoipa::path(
     post,
     path = LOGIN_PATH,
-    params(("authorization", Header, description = "Basic auth header")),
     responses((status = OK, body = LoginResponse)),
     security(("basic_auth" = [])),
     description = "Login using email and password to receive an access token and a refresh token.",
@@ -37,7 +36,6 @@ pub async fn login(
 #[utoipa::path(
     post,
     path = REFRESH_PATH,
-    params(("refresh_token", Cookie, description = "Refresh token cookie")),
     responses((status = OK, body = RefreshResponse)),
     security(("refresh_token" = [])),
     description = "Get a new refresh token using a valid refresh token.",
@@ -59,7 +57,6 @@ pub async fn refresh(
 #[utoipa::path(
     post,
     path = LOGOUT_PATH,
-    params(("refresh_token", Cookie, description = "Refresh token cookie")),
     responses((status = NO_CONTENT)),
     security(("refresh_token" = [])),
     description = "Logout by removing the refresh token cookie.",

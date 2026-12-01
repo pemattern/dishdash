@@ -11,7 +11,13 @@ use crate::{
 const UNITS_TAG: &str = "Units";
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = UNITS_PATH, tag = UNITS_TAG, responses((status = OK, body = Vec<UnitResponse>)))]
+#[utoipa::path(
+    get,
+    path = UNITS_PATH,
+    responses((status = OK, body = Vec<UnitResponse>)),
+    security(("access_token" = [])),
+    tag = UNITS_TAG,
+)]
 pub async fn get_units(State(state): State<AppState>) -> AppResult<Get<Many<UnitResponse>>> {
     let units = state.unit_service.find_units().await?;
     Ok(units.into())

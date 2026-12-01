@@ -14,17 +14,30 @@ use crate::{
 const USERS_TAG: &str = "Users";
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = USER_ID_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)))]
+#[utoipa::path(
+    get,
+    path = USER_ID_PATH,
+    params(("user_id" = Uuid, Path, description = "User UUID")),
+    responses((status = OK, body = UserResponse)),
+    security(("access_token" = [])),
+    tag = USERS_TAG,
+)]
 pub async fn get_user(
     State(state): State<AppState>,
-    AppPath(id): AppPath<Uuid>,
+    AppPath(user_id): AppPath<Uuid>,
 ) -> AppResult<Get<UserResponse>> {
-    let user = state.user_service.find_user_by_id(id).await?;
+    let user = state.user_service.find_user_by_id(user_id).await?;
     Ok(user.into())
 }
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = ME_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)), security(("access_token" = [])))]
+#[utoipa::path(
+    get,
+    path = ME_PATH,
+    responses((status = OK, body = UserResponse)),
+    security(("access_token" = [])),
+    tag = USERS_TAG,
+)]
 pub async fn get_me(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
@@ -35,7 +48,14 @@ pub async fn get_me(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(post, path = USERS_PATH, tag = USERS_TAG, responses((status = CREATED, body = UserResponse)))]
+#[utoipa::path(
+    post,
+    path = USERS_PATH,
+    request_body = CreateUserRequest,
+    responses((status = CREATED, body = UserResponse)),
+    security(("access_token" = [])),
+    tag = USERS_TAG,
+)]
 pub async fn post_user(
     State(state): State<AppState>,
     ValidatedJson(user): ValidatedJson<CreateUserRequest>,
@@ -45,22 +65,37 @@ pub async fn post_user(
 }
 
 #[axum::debug_handler]
-#[utoipa::path(patch, path = USER_ID_PATH, tag = USERS_TAG, responses((status = OK, body = UserResponse)))]
+#[utoipa::path(
+    patch,
+    path = USER_ID_PATH,
+    params(("user_id" = Uuid, Path, description = "User UUID")),
+    request_body = UpdateUserRequest,
+    responses((status = OK, body = UserResponse)),
+    security(("access_token" = [])),
+    tag = USERS_TAG,
+)]
 pub async fn patch_user(
     State(state): State<AppState>,
-    AppPath(id): AppPath<Uuid>,
+    AppPath(user_id): AppPath<Uuid>,
     ValidatedJson(user): ValidatedJson<UpdateUserRequest>,
 ) -> AppResult<Patch<UserResponse>> {
-    let user = state.user_service.update_user(id, user).await?;
+    let user = state.user_service.update_user(user_id, user).await?;
     Ok(user.into())
 }
 
 #[axum::debug_handler]
-#[utoipa::path(delete, path = USER_ID_PATH, tag = USERS_TAG, responses((status = NO_CONTENT)))]
+#[utoipa::path(
+    delete,
+    path = USER_ID_PATH,
+    params(("user_id" = Uuid, Path, description = "User UUID")),
+    responses((status = NO_CONTENT)),
+    security(("access_token" = [])),
+    tag = USERS_TAG,
+)]
 pub async fn delete_user(
     State(state): State<AppState>,
-    AppPath(id): AppPath<Uuid>,
+    AppPath(user_id): AppPath<Uuid>,
 ) -> AppResult<Delete> {
-    let user = state.user_service.delete_user(id).await?;
+    let user = state.user_service.delete_user(user_id).await?;
     Ok(user.into())
 }

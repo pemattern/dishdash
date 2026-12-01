@@ -10,7 +10,7 @@ use crate::{
         },
     },
     requests::{app_path::AppPath, validated_json::ValidatedJson},
-    responses::{Delete, Get, Patch, Post},
+    responses::{Get, Patch, Post},
     routes::RECIPE_INGREDIENTS_PATH,
     state::AppState,
 };
@@ -18,7 +18,14 @@ use crate::{
 const RECIPE_INGREDIENTS_TAG: &str = "Recipe Ingredients";
 
 #[axum::debug_handler]
-#[utoipa::path(get, path = RECIPE_INGREDIENTS_PATH, tag = RECIPE_INGREDIENTS_TAG, responses((status = OK, body = Vec<RecipeIngredientResponse>)))]
+#[utoipa::path(
+    get,
+    path = RECIPE_INGREDIENTS_PATH,
+    params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
+    responses((status = OK, body = Vec<RecipeIngredientResponse>)),
+    security(("access_token" = [])),
+    tag = RECIPE_INGREDIENTS_TAG,
+)]
 pub async fn get_recipe_ingredients(
     State(state): State<AppState>,
     AppPath(recipe_id): AppPath<Uuid>,
@@ -31,20 +38,15 @@ pub async fn get_recipe_ingredients(
 }
 
 #[axum::debug_handler]
-pub async fn post_recipe_ingredient(
-    State(state): State<AppState>,
-    AppPath(recipe_id): AppPath<Uuid>,
-    ValidatedJson(recipe_ingredient): ValidatedJson<CreateRecipeIngredientRequest>,
-) -> AppResult<Post<RecipeIngredientResponse>> {
-    let recipe_ingredient = state
-        .recipe_service
-        .create_recipe_ingredient(recipe_id, recipe_ingredient)
-        .await?;
-    Ok(recipe_ingredient.into())
-}
-
-#[axum::debug_handler]
-#[utoipa::path(post, path = RECIPE_INGREDIENTS_PATH, tag = RECIPE_INGREDIENTS_TAG, responses((status = CREATED, body = Vec<RecipeIngredientResponse>)))]
+#[utoipa::path(
+    post,
+    path = RECIPE_INGREDIENTS_PATH,
+    params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
+    request_body = Vec<CreateRecipeIngredientRequest>,
+    responses((status = CREATED, body = Vec<RecipeIngredientResponse>)),
+    security(("access_token" = [])),
+    tag = RECIPE_INGREDIENTS_TAG,
+)]
 pub async fn post_recipe_ingredients(
     State(state): State<AppState>,
     AppPath(recipe_id): AppPath<Uuid>,
@@ -58,20 +60,15 @@ pub async fn post_recipe_ingredients(
 }
 
 #[axum::debug_handler]
-pub async fn patch_recipe_ingredient(
-    State(state): State<AppState>,
-    AppPath(recipe_id): AppPath<Uuid>,
-    ValidatedJson(recipe_ingredient): ValidatedJson<UpdateRecipeIngredientRequest>,
-) -> AppResult<Patch<RecipeIngredientResponse>> {
-    let recipe_ingredient = state
-        .recipe_service
-        .update_recipe_ingredient(recipe_id, recipe_ingredient)
-        .await?;
-    Ok(recipe_ingredient.into())
-}
-
-#[axum::debug_handler]
-#[utoipa::path(patch, path = RECIPE_INGREDIENTS_PATH, tag = RECIPE_INGREDIENTS_TAG, responses((status = OK, body = Vec<RecipeIngredientResponse>)))]
+#[utoipa::path(
+    patch,
+    path = RECIPE_INGREDIENTS_PATH,
+    params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
+    request_body = Vec<UpdateRecipeIngredientRequest>,
+    responses((status = CREATED, body = Vec<RecipeIngredientResponse>)),
+    security(("access_token" = [])),
+    tag = RECIPE_INGREDIENTS_TAG,
+)]
 pub async fn patch_recipe_ingredients(
     State(state): State<AppState>,
     AppPath(recipe_id): AppPath<Uuid>,
@@ -82,16 +79,4 @@ pub async fn patch_recipe_ingredients(
         .update_recipe_ingredients(recipe_id, recipe_ingredients)
         .await?;
     Ok(recipe_ingredients.into())
-}
-
-#[axum::debug_handler]
-pub async fn delete_recipe_ingredient(
-    State(state): State<AppState>,
-    AppPath((recipe_id, ingredient_code)): AppPath<(Uuid, String)>,
-) -> AppResult<Delete> {
-    let recipe_ingredient = state
-        .recipe_service
-        .delete_recipe_ingredient(recipe_id, ingredient_code)
-        .await?;
-    Ok(recipe_ingredient.into())
 }
