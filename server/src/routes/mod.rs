@@ -59,7 +59,6 @@ pub fn app(state: AppState) -> Router {
         .fallback_service(web_service())
         .layer(
             ServiceBuilder::new()
-                .layer(middleware::from_fn(handle_errors_middleware))
                 .layer(
                     // wicked return types require inlining this
                     TraceLayer::new_for_http()
@@ -79,6 +78,7 @@ pub fn app(state: AppState) -> Router {
                         })
                         .on_failure(DefaultOnFailure::new().level(Level::ERROR)),
                 )
+                .layer(middleware::from_fn(handle_errors_middleware))
                 .layer(compression_layer())
                 .layer(timeout_layer()),
         )
