@@ -4,7 +4,7 @@ use axum::{
 };
 use serde::Serialize;
 
-use crate::{middleware::auth::REFRESH_TOKEN_COOKIE, responses::json};
+use crate::{middleware::auth::REFRESH_TOKEN_COOKIE, responses::json::PrettyJson};
 
 #[derive(utoipa::ToSchema, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -54,7 +54,7 @@ impl IntoResponse for LoginResponse {
                     &set_refresh_token_cookie(&self.refresh_token),
                 ),
             ],
-            json(self),
+            PrettyJson(self),
         )
             .into_response()
     }
@@ -72,7 +72,7 @@ impl IntoResponse for RefreshResponse {
                     &set_refresh_token_cookie(&self.refresh_token),
                 ),
             ],
-            json(self),
+            PrettyJson(self),
         )
             .into_response()
     }

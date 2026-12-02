@@ -21,12 +21,6 @@
 					authorization: `Basic ${token}`
 				}
 			});
-			console.log('Response:', response);
-			console.log('Type:', typeof response);
-			console.log('Constructor:', response?.constructor?.name);
-			console.log('Keys:', Object.keys(response ?? {}));
-			console.log('Has accessToken:', 'accessToken' in response);
-			console.log('Direct property:', response['accessToken']);
 			appState.accessToken = response.accessToken;
 			await goto(resolve(routes.home));
 		} catch (err) {

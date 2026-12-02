@@ -5,7 +5,7 @@ use axum::{
 use lib::BINDINGS_PATH;
 use serde::Serialize;
 
-use crate::{error::AppError, responses::json};
+use crate::{error::AppError, responses::json::PrettyJson};
 
 #[derive(Debug, Default, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -86,7 +86,7 @@ impl ErrorSchema {
 
 impl IntoResponse for ErrorSchema {
     fn into_response(self) -> Response {
-        (StatusCode::from_u16(self.status).unwrap(), json(self)).into_response()
+        (StatusCode::from_u16(self.status).unwrap(), PrettyJson(self)).into_response()
     }
 }
 

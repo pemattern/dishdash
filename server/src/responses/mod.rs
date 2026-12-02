@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod error;
+pub mod json;
 
 use std::sync::Arc;
 
@@ -9,11 +10,7 @@ use axum::{
 };
 use serde::Serialize;
 
-use crate::error::{AppError, AppResult};
-
-fn json<T: Serialize>(value: T) -> AppResult<String> {
-    Ok(serde_json::to_string_pretty(&value)?)
-}
+use crate::{error::AppError, responses::json::PrettyJson};
 
 impl From<serde_json::Error> for AppError {
     fn from(error: serde_json::Error) -> Self {
@@ -28,15 +25,15 @@ impl From<serde_json::Error> for AppError {
 }
 
 fn get_into_response<S: Serialize>(schema: S) -> Response {
-    (StatusCode::OK, json(schema)).into_response()
+    (StatusCode::OK, PrettyJson(schema)).into_response()
 }
 
 fn post_into_response<S: Serialize>(schema: S) -> Response {
-    (StatusCode::CREATED, json(schema)).into_response()
+    (StatusCode::CREATED, PrettyJson(schema)).into_response()
 }
 
 fn patch_into_response<S: Serialize>(schema: S) -> Response {
-    (StatusCode::OK, json(schema)).into_response()
+    (StatusCode::OK, PrettyJson(schema)).into_response()
 }
 
 fn delete_into_response() -> Response {

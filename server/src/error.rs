@@ -50,3 +50,9 @@ impl From<base64::DecodeError> for AppError {
         AppError::InvalidData
     }
 }
+
+impl From<axum::http::Error> for AppError {
+    fn from(error: axum::http::Error) -> Self {
+        Self::Internal(Arc::new(error))
+    }
+}

@@ -8,7 +8,9 @@ export async function ensureAuthenticated() {
 		refreshPromise ??= refresh().finally(() => {
 			refreshPromise = null;
 		});
-		await refreshPromise;
+		const response = await refreshPromise;
+		appState.accessToken = response.accessToken;
+		return;
 	}
 
 	if (!appState.accessToken) {
