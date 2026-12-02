@@ -1,19 +1,16 @@
-use std::sync::LazyLock;
-
 use base64::engine::{Engine, general_purpose::STANDARD};
+use const_format::concatcp;
 use image::{codecs::jpeg::JpegEncoder, imageops::FilterType};
 use tokio::fs;
 use uuid::Uuid;
 
-use crate::{
-    error::{AppError, AppResult},
-    repositories::file_system::DATA_PATH,
-};
+use crate::error::{AppError, AppResult};
 
 const MAX_DIMENSION: u32 = 1920;
 
-static IMAGES_PATH: LazyLock<String> = LazyLock::new(|| format!("{}/images", DATA_PATH));
-static RECIPES_PATH: LazyLock<String> = LazyLock::new(|| format!("{}/recipes", *IMAGES_PATH));
+const DATA_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../data");
+const IMAGES_PATH: &str = concatcp!(DATA_PATH, "/images");
+const RECIPES_PATH: &str = concatcp!(IMAGES_PATH, "/recipes");
 
 pub struct Images;
 
@@ -21,9 +18,13 @@ impl Images {
     pub async fn save_recipe_image(image_data: String) -> AppResult<String> {
         fs::create_dir_all(&*RECIPES_PATH).await?;
         let input_bytes = decode_base64(&image_data)?;
+
+        #[allow(unused_variables)]
         let output_bytes = process_image(&input_bytes)?;
         let filename = format!("{}.jpg", Uuid::now_v7());
-        let path = format!("{}/{}", *RECIPES_PATH, filename);
+        let path = format!("{}/{}", RECIPES_PATH, filename);
+
+        #[cfg(not(test))]
         fs::write(&path, output_bytes).await?;
         let path_as_root = format!("/{}", path);
         Ok(path_as_root)

@@ -96,7 +96,7 @@
             }
           },
           {
-            "name": "locale_code",
+            "name": "locale",
             "in": "query",
             "required": false,
             "schema": {

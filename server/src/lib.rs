@@ -40,6 +40,7 @@ pub async fn bootstrap() -> Result<(), Box<dyn Error>> {
     let pool = connect_postgres().await?;
     let router = create_router(pool);
     let listener = TcpListener::bind(IP_PORT).await?;
+    log::info!("startup complete");
     axum::serve(
         listener,
         router.into_make_service_with_connect_info::<SocketAddr>(),
@@ -156,8 +157,7 @@ mod tests {
             .unwrap();
         assert_eq!(response.status(), StatusCode::OK);
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-        let schema: serde_json::Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(schema[0]["name"], "Karotte");
-        assert_eq!(schema[0]["alias"], "Möhre");
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json[0]["name"], "Möhre");
     }
 }

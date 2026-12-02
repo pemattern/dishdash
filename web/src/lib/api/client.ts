@@ -135,8 +135,8 @@ export function refresh(opts?: Oazapfts.RequestOpts) {
         method: "POST"
     }));
 }
-export function searchIngredients(q: string, { localeCode, limit }: {
-    localeCode?: LocaleCode;
+export function searchIngredients(q: string, { locale, limit }: {
+    locale?: LocaleCode;
     limit?: number;
 } = {}, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
@@ -144,7 +144,7 @@ export function searchIngredients(q: string, { localeCode, limit }: {
         data: IngredientResponse[];
     }>(`/api/ingredients${QS.query(QS.explode({
         q,
-        locale_code: localeCode,
+        locale,
         limit
     }))}`, {
         ...opts

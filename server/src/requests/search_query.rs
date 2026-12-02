@@ -19,8 +19,8 @@ fn default_limit() -> i64 {
 #[into_params(parameter_in = Query)]
 pub struct SearchQuery {
     pub q: String,
-    #[serde(default = "default_locale")]
-    #[param(required = false)]
+    #[serde(default = "default_locale", rename = "locale")]
+    #[param(required = false, rename = "locale")]
     pub locale_code: LocaleCode,
     #[serde(default = "default_limit")]
     #[param(required = false)]
