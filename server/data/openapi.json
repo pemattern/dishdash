@@ -1,0 +1,1126 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "dishdash REST API",
+    "description": "REST API documentation for dishdash clients.",
+    "contact": {
+      "name": "Paul Mattern"
+    },
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Login using email and password to receive an access token and a refresh token.",
+        "operationId": "login",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "basic_auth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Logout by removing the refresh token cookie.",
+        "operationId": "logout",
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "refresh_token": []
+          }
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Get a new refresh token using a valid refresh token.",
+        "operationId": "refresh",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "refresh_token": []
+          }
+        ]
+      }
+    },
+    "/api/ingredients": {
+      "get": {
+        "tags": [
+          "Ingredients"
+        ],
+        "operationId": "search_ingredients",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LocaleCode"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/recipes": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "operationId": "get_all_recipes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recipes"
+        ],
+        "operationId": "post_recipe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecipeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    },
+    "/api/recipes/{recipe_id}": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "operationId": "get_recipe",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "description": "Recipe UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Recipes"
+        ],
+        "operationId": "delete_recipe",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "description": "Recipe UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Recipes"
+        ],
+        "operationId": "patch_recipe",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "description": "Recipe UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecipeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    },
+    "/api/recipes/{recipe_id}/ingredients": {
+      "get": {
+        "tags": [
+          "Recipe Ingredients"
+        ],
+        "operationId": "get_recipe_ingredients",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "description": "Recipe UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeIngredientResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recipe Ingredients"
+        ],
+        "operationId": "post_recipe_ingredients",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "description": "Recipe UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreateRecipeIngredientRequest"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeIngredientResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Recipe Ingredients"
+        ],
+        "operationId": "patch_recipe_ingredients",
+        "parameters": [
+          {
+            "name": "recipe_id",
+            "in": "path",
+            "description": "Recipe UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UpdateRecipeIngredientRequest"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeIngredientResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    },
+    "/api/units": {
+      "get": {
+        "tags": [
+          "Units"
+        ],
+        "operationId": "get_units",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnitResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "post_user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "get_me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    },
+    "/api/users/{user_id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "get_user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "User UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "delete_user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "User UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "patch_user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "User UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access_token": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateRecipeIngredientRequest": {
+        "type": "object",
+        "required": [
+          "ingredientCode",
+          "unitCode",
+          "unitSystemCode",
+          "position",
+          "quantity"
+        ],
+        "properties": {
+          "ingredientCode": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "float"
+          },
+          "unitCode": {
+            "$ref": "#/components/schemas/UnitCode"
+          },
+          "unitSystemCode": {
+            "$ref": "#/components/schemas/UnitSystemCode"
+          }
+        }
+      },
+      "CreateRecipeRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "durationMinutes",
+          "mealTypes"
+        ],
+        "properties": {
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "imageData": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mealTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealTypeCode"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "avatarData": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "IngredientCategoryCode": {
+        "type": "string",
+        "enum": [
+          "baking-ingredients",
+          "canned-preserved",
+          "dairy-eggs",
+          "flavor-enhancer",
+          "fruits",
+          "grains-cereal",
+          "herbs-spices",
+          "legumes",
+          "liquids",
+          "meat",
+          "nuts-seeds",
+          "oils-fats",
+          "plant-based-proteins",
+          "sauces-condiments",
+          "seafood",
+          "sweeteners",
+          "vegetables"
+        ]
+      },
+      "IngredientResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "ingredientCategoryCode",
+          "name",
+          "namePlural"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "ingredientCategoryCode": {
+            "$ref": "#/components/schemas/IngredientCategoryCode"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namePlural": {
+            "type": "string"
+          }
+        }
+      },
+      "LocaleCode": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "it",
+          "pt-BR"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "accessToken"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          }
+        }
+      },
+      "MealTypeCode": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "brunch",
+          "lunch",
+          "dinner",
+          "snack",
+          "dessert",
+          "appetizer",
+          "side-dish",
+          "drink"
+        ]
+      },
+      "PhysicalQuantityCode": {
+        "type": "string",
+        "enum": [
+          "count",
+          "mass",
+          "volume"
+        ]
+      },
+      "RecipeIngredientResponse": {
+        "type": "object",
+        "required": [
+          "createdAt",
+          "updatedAt",
+          "recipeId",
+          "ingredientCode",
+          "unitCode",
+          "unitSystemCode",
+          "position",
+          "quantity"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ingredientCode": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "float"
+          },
+          "recipeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitCode": {
+            "$ref": "#/components/schemas/UnitCode"
+          },
+          "unitSystemCode": {
+            "$ref": "#/components/schemas/UnitSystemCode"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RecipeResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "durationMinutes",
+          "mealTypes"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mealTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealTypeCode"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RefreshResponse": {
+        "type": "object",
+        "required": [
+          "accessToken"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          }
+        }
+      },
+      "UnitCode": {
+        "type": "string",
+        "enum": [
+          "piece",
+          "dozen",
+          "milligram",
+          "gram",
+          "kilogram",
+          "ounce",
+          "pound",
+          "milliliter",
+          "liter",
+          "teaspoon",
+          "tablespoon",
+          "fluid-ounce",
+          "cup",
+          "pint",
+          "quart",
+          "gallon"
+        ]
+      },
+      "UnitResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "physicalQuantityCode",
+          "unitSystemCode",
+          "symbol",
+          "siFactor"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/UnitCode"
+          },
+          "physicalQuantityCode": {
+            "$ref": "#/components/schemas/PhysicalQuantityCode"
+          },
+          "siFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "unitSystemCode": {
+            "$ref": "#/components/schemas/UnitSystemCode"
+          }
+        }
+      },
+      "UnitSystemCode": {
+        "type": "string",
+        "enum": [
+          "universal",
+          "imperial",
+          "metric",
+          "us-customary"
+        ]
+      },
+      "UpdateRecipeIngredientRequest": {
+        "type": "object",
+        "properties": {
+          "ingredientCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float"
+          },
+          "unitCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UnitCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unitSystemCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UnitSystemCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateRecipeRequest": {
+        "type": "object",
+        "properties": {
+          "durationMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "imageData": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mealTypes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MealTypeCode"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "avatarData": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "email"
+        ],
+        "properties": {
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "access_token": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "basic_auth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Username and password"
+      },
+      "refresh_token": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refresh_token"
+      }
+    }
+  }
+}

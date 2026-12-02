@@ -3,7 +3,7 @@ use quote::quote;
 use syn::{DeriveInput, parse_macro_input};
 
 #[proc_macro_derive(Payload, attributes(payload))]
-pub fn generate_dtos(input: TokenStream) -> TokenStream {
+pub fn generate_payloads(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
 
@@ -34,23 +34,30 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
 
     let base_name = syn::Ident::new(base_name, name.span());
 
-    let struct_read_only = input.attrs.iter().any(|attr| {
+    let mut struct_read_only = false;
+    let mut from_model: Option<syn::Path> = None;
+
+    for attr in &input.attrs {
         if !attr.path().is_ident("payload") {
-            return false;
+            continue;
         }
 
-        let mut read_only = false;
-
-        let _ = attr.parse_nested_meta(|meta| {
+        if let Err(error) = attr.parse_nested_meta(|meta| {
             if meta.path.is_ident("read_only") {
-                read_only = true;
+                struct_read_only = true;
+            } else if meta.path.is_ident("from_model") {
+                if from_model.is_some() {
+                    return Err(meta.error("duplicate `from_model` attribute"));
+                }
+
+                from_model = Some(meta.value()?.parse()?);
             }
 
             Ok(())
-        });
-
-        read_only
-    });
+        }) {
+            return error.to_compile_error().into();
+        }
+    }
 
     let fields = match &input.data {
         syn::Data::Struct(data) => match &data.fields {
@@ -100,7 +107,7 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
                 continue;
             }
 
-            let _ = attr.parse_nested_meta(|meta| {
+            if let Err(error) = attr.parse_nested_meta(|meta| {
                 if meta.path.is_ident("skip") {
                     read = false;
                     write = false;
@@ -121,7 +128,9 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
                 }
 
                 Ok(())
-            });
+            }) {
+                return error.to_compile_error().into();
+            }
         }
 
         if !read && !write {
@@ -151,27 +160,10 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
                 pub #write_field_name: #field_type
             });
 
-            let (patch_type, nullable) = unwrap_option_type(field_type);
-            let optional_field = if nullable {
-                let ts_type = syn::LitStr::new(
-                    &format!("Option<{}>", quote!(#patch_type)),
-                    proc_macro2::Span::call_site(),
-                );
-                quote! {
-                    #[ts(optional = nullable, as = #ts_type)]
-                    pub #write_field_name: Option<#field_type>
-                }
-            } else {
-                quote! {
-                    #[ts(optional)]
-                    pub #write_field_name: Option<#field_type>
-                }
-            };
-
             patch_fields.push(quote! {
                 #[serde(default, deserialize_with = "crate::payloads::deserialize_double_option")]
                 #(#helper_attrs)*
-                #optional_field
+                pub #write_field_name: Option<#field_type>
             });
         }
     }
@@ -180,20 +172,38 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
     let post_name = syn::Ident::new(&format!("Create{}Request", base_name), base_name.span());
     let patch_name = syn::Ident::new(&format!("Update{}Request", base_name), base_name.span());
 
+    let from_model_impl = if let Some(model) = from_model {
+        let mappings = get_field_names.iter().map(|(response_field, model_field)| {
+            quote! {
+                #response_field: value.#model_field
+            }
+        });
+
+        quote! {
+            impl From<#model> for #get_name {
+                fn from(value: #model) -> Self {
+                    Self {
+                        #(#mappings,)*
+                    }
+                }
+            }
+        }
+    } else {
+        quote! {}
+    };
+
     let write_payloads = if struct_read_only {
         quote! {}
     } else {
         quote! {
-            #[derive(utoipa::ToSchema, serde::Deserialize, ts_rs::TS, validator::Validate)]
+            #[derive(utoipa::ToSchema, serde::Deserialize, validator::Validate)]
             #[serde(rename_all = "camelCase")]
-            #[ts(export, export_to = lib::BINDINGS_PATH)]
             pub struct #post_name {
                 #(#post_fields,)*
             }
 
-            #[derive(utoipa::ToSchema, serde::Deserialize, ts_rs::TS, validator::Validate)]
+            #[derive(utoipa::ToSchema, serde::Deserialize, validator::Validate)]
             #[serde(rename_all = "camelCase")]
-            #[ts(export, export_to = lib::BINDINGS_PATH)]
             pub struct #patch_name {
                 #(#patch_fields,)*
             }
@@ -203,30 +213,15 @@ pub fn generate_dtos(input: TokenStream) -> TokenStream {
     quote! {
         impl lib::Payload for #get_name {}
 
-        #[derive(utoipa::ToSchema, serde::Serialize, ts_rs::TS)]
+        #[derive(utoipa::ToSchema, serde::Serialize)]
         #[serde(rename_all = "camelCase")]
-        #[ts(export, export_to = lib::BINDINGS_PATH)]
         pub struct #get_name {
             #(#get_fields,)*
         }
 
         #write_payloads
+
+        #from_model_impl
     }
     .into()
-}
-
-fn unwrap_option_type(ty: &syn::Type) -> (&syn::Type, bool) {
-    if let syn::Type::Path(type_path) = ty {
-        if let Some(segment) = type_path.path.segments.last() {
-            if segment.ident == "Option" {
-                if let syn::PathArguments::AngleBracketed(args) = &segment.arguments {
-                    if let Some(syn::GenericArgument::Type(inner)) = args.args.first() {
-                        return (inner, true);
-                    }
-                }
-            }
-        }
-    }
-
-    (ty, false)
 }

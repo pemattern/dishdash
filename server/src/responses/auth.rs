@@ -6,9 +6,8 @@ use serde::Serialize;
 
 use crate::{middleware::auth::REFRESH_TOKEN_COOKIE, responses::json::PrettyJson};
 
-#[derive(utoipa::ToSchema, Serialize, ts_rs::TS)]
+#[derive(utoipa::ToSchema, Serialize)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = lib::BINDINGS_PATH, rename = "LoginSchema")]
 pub struct LoginResponse {
     pub access_token: String,
     #[serde(skip)]
@@ -24,9 +23,8 @@ impl LoginResponse {
     }
 }
 
-#[derive(utoipa::ToSchema, Serialize, ts_rs::TS)]
+#[derive(utoipa::ToSchema, Serialize)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = lib::BINDINGS_PATH, rename = "RefreshSchema")]
 pub struct RefreshResponse {
     pub access_token: String,
     #[serde(skip)]

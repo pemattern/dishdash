@@ -2,14 +2,12 @@ use axum::{
     http::{StatusCode, Uri},
     response::{IntoResponse, Response},
 };
-use lib::BINDINGS_PATH;
 use serde::Serialize;
 
 use crate::{error::AppError, responses::json::PrettyJson};
 
-#[derive(Debug, Default, Serialize, ts_rs::TS)]
+#[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = BINDINGS_PATH)]
 pub struct ErrorSchema {
     title: String,
     status: u16,

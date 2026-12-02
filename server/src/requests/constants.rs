@@ -1,9 +1,7 @@
-use lib::BINDINGS_PATH;
 use serde::{Deserialize, Serialize};
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, ts_rs::TS, sqlx::Type)]
+#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
-#[ts(export, export_to = BINDINGS_PATH)]
 #[sqlx(type_name = "locale_code", rename_all = "lowercase")]
 pub enum LocaleCode {
     De,
@@ -16,9 +14,8 @@ pub enum LocaleCode {
     PtBr,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, ts_rs::TS, sqlx::Type)]
+#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export, export_to = BINDINGS_PATH)]
 #[sqlx(type_name = "meal_type_code", rename_all = "kebab-case")]
 pub enum MealTypeCode {
     Breakfast,
@@ -32,9 +29,8 @@ pub enum MealTypeCode {
     Drink,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, ts_rs::TS, sqlx::Type)]
+#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export, export_to = BINDINGS_PATH)]
 #[sqlx(type_name = "physical_quantity_code", rename_all = "kebab-case")]
 pub enum PhysicalQuantityCode {
     Count,
@@ -42,9 +38,8 @@ pub enum PhysicalQuantityCode {
     Volume,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, ts_rs::TS, sqlx::Type)]
+#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export, export_to = BINDINGS_PATH)]
 #[sqlx(type_name = "unit_system_code", rename_all = "kebab-case")]
 pub enum UnitSystemCode {
     Universal,
@@ -53,9 +48,8 @@ pub enum UnitSystemCode {
     UsCustomary,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, ts_rs::TS, sqlx::Type)]
+#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export, export_to = BINDINGS_PATH)]
 #[sqlx(type_name = "unit_code", rename_all = "kebab-case")]
 pub enum UnitCode {
     Piece,
@@ -76,9 +70,8 @@ pub enum UnitCode {
     Gallon,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, ts_rs::TS, sqlx::Type)]
+#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
-#[ts(export, export_to = BINDINGS_PATH)]
 #[sqlx(type_name = "ingredient_category_code", rename_all = "kebab-case")]
 pub enum IngredientCategoryCode {
     BakingIngredients,

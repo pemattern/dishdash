@@ -12,9 +12,11 @@ axum-extra = { version = "0.12.6", features = ["cookie", "typed-header"] }
 base64 = "0.23.1"
 blake3 = "1.8.7"
 chrono = { version = "0.4.45", features = ["serde"] }
+const_format = "0.2.37"
 dotenvy = "0.15.7"
 getrandom = "0.4.3"
 futures = "0.3.34"
+image = "0.25.10"
 jsonwebtoken = { version = "11.1.0", features = ["rust_crypto"] }
 log = "0.4.35"
 serde = { version = "1.0.229", features = ["derive"] }
@@ -37,13 +39,10 @@ tower-http = { version = "0.7.1", features = [
 ] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["chrono"] }
-ts-rs = { version = "12.0.1", features = ["chrono-impl", "uuid-impl", "no-serde-warnings"] }
-uuid = { version = "1.28.0", features = ["serde", "v7"] }
-validator = { version = "0.21.0", features = ["derive"] }
-image = "0.25.10"
 utoipa = { version = "6.0.0", features = ["chrono", "uuid"] }
 utoipa-axum = "0.3.0"
-const_format = "0.2.37"
 utoipa-swagger-ui = { version = "10.0.2", features = ["axum"] }
+uuid = { version = "1.28.0", features = ["serde", "v7"] }
+validator = { version = "0.21.0", features = ["derive"] }
 
 [dev-dependencies]

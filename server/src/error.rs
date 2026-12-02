@@ -4,13 +4,11 @@ use axum::{
     Extension,
     response::{IntoResponse, Response},
 };
-use lib::BINDINGS_PATH;
 use serde::Serialize;
 
 pub type AppResult<T> = Result<T, AppError>;
 
-#[derive(Debug, Clone, Serialize, ts_rs::TS)]
-#[ts(export, export_to = BINDINGS_PATH)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename = "ErrorCode", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AppError {
     Internal(#[serde(skip)] Arc<dyn std::error::Error + Send + Sync>),
