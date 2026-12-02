@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::{
     models::RecipeIngredientModel,
-    requests::constants::{UnitCode, UnitSystemCode},
+    types::{UnitCode, UnitSystemCode},
 };
 
 #[allow(dead_code)]

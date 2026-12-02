@@ -1,7 +1,7 @@
 use sqlx::PgExecutor;
 use uuid::Uuid;
 
-use crate::{error::AppResult, models::RecipeMealTypeModel, requests::constants::MealTypeCode};
+use crate::{error::AppResult, models::RecipeMealTypeModel, types::MealTypeCode};
 
 pub struct RecipeMealTypes;
 

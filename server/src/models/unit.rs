@@ -1,4 +1,4 @@
-use crate::requests::constants::{PhysicalQuantityCode, UnitCode, UnitSystemCode};
+use crate::types::{PhysicalQuantityCode, UnitCode, UnitSystemCode};
 
 pub struct UnitModel {
     pub code: UnitCode,

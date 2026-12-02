@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
-use crate::requests::constants::{UnitCode, UnitSystemCode};
+use crate::types::{UnitCode, UnitSystemCode};
 
 pub struct RecipeIngredientModel {
     pub created_at: DateTime<Utc>,

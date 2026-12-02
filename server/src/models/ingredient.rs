@@ -1,4 +1,4 @@
-use crate::requests::constants::IngredientCategoryCode;
+use crate::types::IngredientCategoryCode;
 
 pub struct IngredientModel {
     pub code: String,

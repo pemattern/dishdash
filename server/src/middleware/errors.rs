@@ -1,17 +1,19 @@
 use std::sync::Arc;
 
-use axum::{extract::Request, middleware::Next, response::IntoResponse};
+use axum::{
+    body::Body,
+    extract::Request,
+    middleware::Next,
+    response::{IntoResponse, Response},
+};
 
 use crate::{
     error::{AppError, AppResult},
-    responses::error::ErrorSchema,
+    responses::error::ErrorResponse,
 };
 
 #[axum::debug_middleware]
-pub async fn handle_errors_middleware(
-    request: Request,
-    next: Next,
-) -> AppResult<impl IntoResponse> {
+pub async fn handle_errors_middleware(request: Request, next: Next) -> AppResult<Response<Body>> {
     let uri = request.uri().clone();
     let mut response = next.run(request).await;
     let extensions = response.extensions();
@@ -20,8 +22,8 @@ pub async fn handle_errors_middleware(
             AppError::Internal(error) => log::error!("Critical server error: {:#?}", error),
             _ => {}
         }
-        let error_schema = ErrorSchema::from((**app_error).clone()).instance(uri);
-        response = error_schema.into_response();
+        let error_response = ErrorResponse::from((**app_error).clone()).instance(uri);
+        response = error_response.into_response();
     }
     Ok(response)
 }

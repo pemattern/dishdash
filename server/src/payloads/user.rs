@@ -6,6 +6,7 @@ use crate::models::UserModel;
 
 #[allow(dead_code)]
 #[derive(Payload)]
+#[payload(from_model = UserModel)]
 struct UserPayload {
     #[payload(read_only)]
     pub id: Uuid,
@@ -19,17 +20,4 @@ struct UserPayload {
     pub password: String,
     #[payload(write_rename = "avatar_data")]
     pub avatar_url: Option<String>,
-}
-
-impl From<UserModel> for UserResponse {
-    fn from(value: UserModel) -> Self {
-        Self {
-            id: value.id,
-            created_at: value.created_at,
-            updated_at: value.updated_at,
-            name: value.name,
-            email: value.email,
-            avatar_url: value.avatar_url,
-        }
-    }
 }

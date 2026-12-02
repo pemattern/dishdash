@@ -5,7 +5,7 @@ use axum::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::{error::AppError, requests::constants::LocaleCode};
+use crate::{error::AppError, types::LocaleCode};
 
 fn default_locale() -> LocaleCode {
     LocaleCode::En

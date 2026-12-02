@@ -3,10 +3,8 @@ use sqlx::PgExecutor;
 use crate::{
     error::AppResult,
     models::{IngredientModel, IngredientSearch},
-    requests::{
-        constants::{IngredientCategoryCode, LocaleCode},
-        search_query::SearchQuery,
-    },
+    requests::search_query::SearchQuery,
+    types::{IngredientCategoryCode, LocaleCode},
 };
 
 pub struct Ingredients;

@@ -15,8 +15,8 @@ use crate::{
         database::{RecipeIngredients, RecipeMealTypes, Recipes},
         file_system::Images,
     },
-    requests::constants::MealTypeCode,
     services::{map_double_option_async, map_option_async},
+    types::MealTypeCode,
 };
 
 #[derive(Clone)]

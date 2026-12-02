@@ -20,6 +20,7 @@ pub mod routes;
 pub mod seed_data;
 pub mod services;
 pub mod state;
+pub mod types;
 
 #[cfg(test)]
 pub mod test_helpers;
@@ -100,8 +101,8 @@ mod tests {
     use uuid::Uuid;
 
     use crate::{
-        auth::token::generate_access_token, create_router, requests::constants::MealTypeCode,
-        seed_data::upsert_seed_data_tables,
+        auth::token::generate_access_token, create_router, seed_data::upsert_seed_data_tables,
+        types::MealTypeCode,
     };
 
     #[sqlx::test]

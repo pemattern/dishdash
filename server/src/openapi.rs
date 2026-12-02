@@ -6,7 +6,7 @@ use utoipa::{
     },
 };
 
-use crate::requests::constants::LocaleCode;
+use crate::types::LocaleCode;
 
 pub fn modify_open_api(open_api: &mut OpenApi) {
     open_api.info.title = "dishdash REST API".into();

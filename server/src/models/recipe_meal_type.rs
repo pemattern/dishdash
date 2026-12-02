@@ -1,6 +1,6 @@
 use uuid::Uuid;
 
-use crate::requests::constants::MealTypeCode;
+use crate::types::MealTypeCode;
 
 pub struct RecipeMealTypeModel {
     pub recipe_id: Uuid,

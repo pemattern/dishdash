@@ -5,7 +5,7 @@ use crate::{
     error::AppResult,
     models::RecipeIngredientModel,
     payloads::recipe_ingredient::{CreateRecipeIngredientRequest, UpdateRecipeIngredientRequest},
-    requests::constants::{UnitCode, UnitSystemCode},
+    types::{UnitCode, UnitSystemCode},
 };
 
 pub struct RecipeIngredients;

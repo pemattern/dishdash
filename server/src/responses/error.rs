@@ -8,7 +8,7 @@ use crate::{error::AppError, responses::json::PrettyJson};
 
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ErrorSchema {
+pub struct ErrorResponse {
     title: String,
     status: u16,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -19,7 +19,7 @@ pub struct ErrorSchema {
     instance: Option<String>,
 }
 
-impl ErrorSchema {
+impl ErrorResponse {
     pub fn code(mut self, code: AppError) -> Self {
         self.error_code = Some(code);
         self
@@ -82,13 +82,13 @@ impl ErrorSchema {
     }
 }
 
-impl IntoResponse for ErrorSchema {
+impl IntoResponse for ErrorResponse {
     fn into_response(self) -> Response {
         (StatusCode::from_u16(self.status).unwrap(), PrettyJson(self)).into_response()
     }
 }
 
-impl From<AppError> for ErrorSchema {
+impl From<AppError> for ErrorResponse {
     fn from(error: AppError) -> Self {
         match error.clone() {
             AppError::Internal(_error) => Self::internal_server_error(),
@@ -132,7 +132,7 @@ impl From<AppError> for ErrorSchema {
     }
 }
 
-impl From<StatusCode> for ErrorSchema {
+impl From<StatusCode> for ErrorResponse {
     fn from(status_code: StatusCode) -> Self {
         Self {
             title: status_code.canonical_reason().unwrap().into(),

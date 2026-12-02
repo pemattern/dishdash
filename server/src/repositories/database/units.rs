@@ -1,6 +1,6 @@
 use sqlx::PgExecutor;
 
-use crate::requests::constants::{PhysicalQuantityCode, UnitCode, UnitSystemCode};
+use crate::types::{PhysicalQuantityCode, UnitCode, UnitSystemCode};
 use crate::{error::AppResult, models::UnitModel};
 
 pub struct Units;
