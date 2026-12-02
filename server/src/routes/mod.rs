@@ -53,7 +53,16 @@ const STATIC_ASSETS_PATH: &str = "web/build";
 const INDEX_HTML: &str = "/index.html";
 
 pub fn app(state: AppState) -> Router {
-    let (router, mut open_api) = OpenApiRouter::new()
+    let (router, mut open_api) = open_api_router(state).split_for_parts();
+    modify_open_api(&mut open_api);
+    let router = router
+        .merge(SwaggerUi::new(DOCS_PATH).url("/data/openapi.json", open_api))
+        .method_not_allowed_fallback(method_not_allowed_fallback);
+    router
+}
+
+pub fn open_api_router(state: AppState) -> OpenApiRouter {
+    OpenApiRouter::new()
         .merge(api_router(state.clone()))
         .merge(data_router())
         .fallback_service(web_service())
@@ -83,12 +92,6 @@ pub fn app(state: AppState) -> Router {
                 .layer(timeout_layer()),
         )
         .with_state(state)
-        .split_for_parts();
-    modify_open_api(&mut open_api);
-    let router = router
-        .merge(SwaggerUi::new(DOCS_PATH).url("/data/openapi.json", open_api))
-        .method_not_allowed_fallback(method_not_allowed_fallback);
-    router
 }
 
 fn compression_layer() -> CompressionLayer {

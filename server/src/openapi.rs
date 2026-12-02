@@ -21,8 +21,6 @@ pub fn modify_open_api(open_api: &mut OpenApi) {
             .build(),
     );
     Mods.modify(open_api);
-    let json = open_api.to_pretty_json().unwrap();
-    let _ = std::fs::write("data/openapi.json", json);
 }
 
 pub struct Mods;
@@ -56,5 +54,28 @@ impl Modify for Mods {
             "refresh_token",
             SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::new("refresh_token"))),
         )
+    }
+}
+
+#[cfg(test)]
+mod export {
+    use crate::{
+        openapi::modify_open_api, routes::open_api_router, state::AppState,
+        test_helpers::dummy_pool,
+    };
+
+    #[tokio::test]
+    async fn open_api_json() {
+        let pool = dummy_pool();
+        let state = AppState::new(&pool);
+        let (_, mut open_api) = open_api_router(state).split_for_parts();
+        modify_open_api(&mut open_api);
+        let json = open_api.to_pretty_json().unwrap();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .join("data/openapi.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, json).unwrap();
     }
 }

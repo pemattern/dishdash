@@ -7,10 +7,13 @@ dev:
 	npm run dev
 
 dev-setup:
-	npm install && cargo install sqlx-cli --no-default-features --features native-tls,postgres && cd web && npm install
+	npm install && cargo install sqlx-cli --no-default-features --features native-tls,postgres && cd web && npm install && cd ../server && cargo fetch
 
 prod:
 	npm run prod
+
+gen:
+	npm run gen
 
 db-connect:
 	psql "$$DATABASE_URL"

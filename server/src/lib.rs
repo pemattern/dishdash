@@ -21,6 +21,9 @@ pub mod seed_data;
 pub mod services;
 pub mod state;
 
+#[cfg(test)]
+pub mod test_helpers;
+
 const DATABASE_URL_ENV_KEY: &str = "DATABASE_URL";
 const IP_PORT: &str = "0.0.0.0:3000";
 

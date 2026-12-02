@@ -3,11 +3,9 @@
   "version": "1.0.0",
   "description": "shares tooling across the workspace",
   "scripts": {
-    "dev": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run dev\" \"nodemon --watch server --ext rs,toml --exec 'cargo test --lib export_bindings && cargo run -p server'\"",
+    "dev": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run dev\" \"nodemon --watch server --ext rs,toml --exec 'cargo run -p server'\"",
     "prod": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run build\" \"cargo run --release -p server\"",
-    "generate": "oazapfts data/openapi.json web/src/lib/api/client.ts --optimistic"
-
-
+    "gen": "cargo test --lib openapi::export && oazapfts data/openapi.json web/src/lib/api/client.ts --optimistic"
   },
   "devDependencies": {
     "concurrently": "^10.0.6",
