@@ -5,7 +5,7 @@ use crate::{
     error::AppResult,
     models::RecipeIngredientModel,
     payloads::recipe_ingredient::{CreateRecipeIngredientRequest, UpdateRecipeIngredientRequest},
-    types::{UnitCode, UnitSystemCode},
+    types::{LocaleCode, UnitCode, UnitSystemCode},
 };
 
 pub struct RecipeIngredients;
@@ -22,8 +22,10 @@ impl RecipeIngredients {
                 updated_at,
                 recipe_id,
                 ingredient_code,
+                locale_code AS "locale_code: LocaleCode",
                 unit_code AS "unit_code: UnitCode",
                 unit_system_code AS "unit_system_code: UnitSystemCode",
+                ingredient_name,
                 position,
                 quantity
             FROM recipe_ingredients
@@ -49,8 +51,10 @@ impl RecipeIngredients {
                 updated_at,
                 recipe_id,
                 ingredient_code,
+                locale_code AS "locale_code: LocaleCode",
                 unit_code AS "unit_code: UnitCode",
                 unit_system_code AS "unit_system_code: UnitSystemCode",
+                ingredient_name,
                 position,
                 quantity;"#,
             recipe_id,
@@ -74,22 +78,28 @@ impl RecipeIngredients {
             RecipeIngredientModel,
             r#"UPDATE recipe_ingredients
             SET
-                unit_code = COALESCE($1, unit_code),
-                unit_system_code = COALESCE($2, unit_system_code),
-                position = COALESCE($3, position),
-                quantity = COALESCE($4, quantity)
-            WHERE recipe_id = $5 AND ingredient_code = $6
+                locale_code = COALESCE($1, locale_code),
+                unit_code = COALESCE($2, unit_code),
+                unit_system_code = COALESCE($3, unit_system_code),
+                ingredient_name = COALESCE($4, ingredient_name),
+                position = COALESCE($5, position),
+                quantity = COALESCE($6, quantity)
+            WHERE recipe_id = $7 AND ingredient_code = $8
             RETURNING
                 created_at,
                 updated_at,
                 recipe_id,
                 ingredient_code,
+                locale_code AS "locale_code: LocaleCode",
                 unit_code AS "unit_code: UnitCode",
                 unit_system_code AS "unit_system_code: UnitSystemCode",
+                ingredient_name,
                 position,
                 quantity;"#,
+            recipe_ingredient.locale_code as Option<LocaleCode>,
             recipe_ingredient.unit_code as Option<UnitCode>,
             recipe_ingredient.unit_system_code as Option<UnitSystemCode>,
+            recipe_ingredient.ingredient_name,
             recipe_ingredient.position,
             recipe_ingredient.quantity,
             recipe_id,
@@ -114,8 +124,10 @@ impl RecipeIngredients {
                 updated_at,
                 recipe_id,
                 ingredient_code,
+                locale_code AS "locale_code: LocaleCode",
                 unit_code AS "unit_code: UnitCode",
                 unit_system_code AS "unit_system_code: UnitSystemCode",
+                ingredient_name,
                 position,
                 quantity;"#,
             recipe_id,

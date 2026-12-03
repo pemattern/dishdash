@@ -53,6 +53,8 @@ export type UnitSystemCode = "universal" | "imperial" | "metric" | "us-customary
 export type RecipeIngredientResponse = {
     createdAt: string;
     ingredientCode: string;
+    ingredientName: string;
+    localeCode: LocaleCode;
     position: number;
     quantity: number;
     recipeId: string;
@@ -62,6 +64,8 @@ export type RecipeIngredientResponse = {
 };
 export type CreateRecipeIngredientRequest = {
     ingredientCode: string;
+    ingredientName: string;
+    localeCode: LocaleCode;
     position: number;
     quantity: number;
     unitCode: UnitCode;
@@ -69,6 +73,8 @@ export type CreateRecipeIngredientRequest = {
 };
 export type UpdateRecipeIngredientRequest = {
     ingredientCode?: string;
+    ingredientName?: string;
+    localeCode?: LocaleCode;
     position?: number;
     quantity?: number;
     unitCode?: UnitCode;

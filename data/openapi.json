@@ -636,14 +636,22 @@
         "type": "object",
         "required": [
           "ingredientCode",
+          "localeCode",
           "unitCode",
           "unitSystemCode",
+          "ingredientName",
           "position",
           "quantity"
         ],
         "properties": {
           "ingredientCode": {
             "type": "string"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "localeCode": {
+            "$ref": "#/components/schemas/LocaleCode"
           },
           "position": {
             "type": "integer",
@@ -813,8 +821,10 @@
           "updatedAt",
           "recipeId",
           "ingredientCode",
+          "localeCode",
           "unitCode",
           "unitSystemCode",
+          "ingredientName",
           "position",
           "quantity"
         ],
@@ -825,6 +835,12 @@
           },
           "ingredientCode": {
             "type": "string"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "localeCode": {
+            "$ref": "#/components/schemas/LocaleCode"
           },
           "position": {
             "type": "integer",
@@ -969,6 +985,12 @@
         "properties": {
           "ingredientCode": {
             "type": "string"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "localeCode": {
+            "$ref": "#/components/schemas/LocaleCode"
           },
           "position": {
             "type": "integer",

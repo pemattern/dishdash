@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::{
     models::RecipeIngredientModel,
-    types::{UnitCode, UnitSystemCode},
+    types::{LocaleCode, UnitCode, UnitSystemCode},
 };
 
 #[allow(dead_code)]
@@ -18,8 +18,10 @@ struct RecipeIngredientPayload {
     #[payload(read_only)]
     pub recipe_id: Uuid,
     pub ingredient_code: String,
+    pub locale_code: LocaleCode,
     pub unit_code: UnitCode,
     pub unit_system_code: UnitSystemCode,
+    pub ingredient_name: String,
     pub position: i32,
     pub quantity: f32,
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Label from './Label.svelte';
 
-	let { value = $bindable(''), focus = false, required = false, label = '', ...props } = $props();
+	let { value = $bindable(), focus = false, required = false, label = '', ...props } = $props();
 
 	let input: HTMLInputElement;
 	let id = $props.id();

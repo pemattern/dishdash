@@ -15,7 +15,7 @@ fn default_limit() -> i64 {
     10
 }
 
-#[derive(Deserialize, IntoParams)]
+#[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct SearchQuery {
     pub q: String,

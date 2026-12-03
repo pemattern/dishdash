@@ -56,7 +56,7 @@
 		};
 		try {
 			const recipeResponse = await postRecipe(request);
-			// const recipeIngredientResponse = await api.recipes.createIngredients();
+			// const recipeIngredientResponse = await postRecipeIngredients(recipeResponse.id, );
 			await goto(resolve(routes.recipe, { id: recipeResponse.id }));
 		} catch (err) {
 			console.log(err);

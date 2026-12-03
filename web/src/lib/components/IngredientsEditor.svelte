@@ -1,23 +1,27 @@
 <script lang="ts">
-	import { searchIngredients, type IngredientResponse } from '#lib/api/client.ts';
+	import {
+		searchIngredients,
+		type CreateRecipeIngredientRequest,
+		type IngredientResponse
+	} from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { appState } from '#lib/state.svelte.ts';
-	import type { RecipeIngredient, Unit } from '#lib/types/unit.ts';
+	import type { Unit } from '#lib/types/base.ts';
 	import Input from './Input.svelte';
 	import Label from './Label.svelte';
 	import SearchableSelect from './SearchableSelect.svelte';
 
 	type Props = {
-		value: RecipeIngredient[];
+		value: CreateRecipeIngredientRequest[];
 	};
 
 	let { value = $bindable() }: Props = $props();
 
-	let name = $state('');
-	let quantity = $state('');
-	let unit = $state<Unit | null>(null);
-	let ingredient = $state<string>('');
-
+	let quantity = $state(1);
+	let unit = $state<Unit>();
+	let unitSearch = $state('');
+	let ingredient = $state<IngredientResponse>();
 	let ingredientSearch = $state('');
 	let ingredientOptions = $state<IngredientResponse[]>([]);
 	let searchTimeout: ReturnType<typeof setTimeout>;
@@ -34,7 +38,7 @@
 
 		searchTimeout = setTimeout(async () => {
 			try {
-				ingredientOptions = await searchIngredients(query);
+				ingredientOptions = await searchIngredients(query, { locale: getLocale() });
 			} catch (error) {
 				console.error('Failed to search ingredients:', error);
 				ingredientOptions = [];
@@ -45,49 +49,75 @@
 	});
 
 	function addIngredient() {
-		if (!name.trim()) {
-			return;
+		if (!ingredient || !unit) return;
+		const existingIndex = value.findIndex(
+			(item) =>
+				item.ingredientCode === ingredient?.code &&
+				item.unitCode === unit?.code &&
+				item.unitSystemCode === unit.unitSystemCode
+		);
+
+		if (existingIndex !== -1) {
+			value = value.map((item, index) =>
+				index === existingIndex
+					? {
+							...item,
+							quantity: (item.quantity ?? 0) + Number(quantity)
+						}
+					: item
+			);
+		} else {
+			value = [
+				...value,
+				{
+					ingredientCode: ingredient.code,
+					localeCode: getLocale(),
+					unitCode: unit.code,
+					unitSystemCode: unit.unitSystemCode,
+					ingredientName: ingredient.name,
+					quantity: Number(quantity),
+					position: value.length
+				}
+			];
 		}
-
-		if (quantity && Number(quantity) <= 0) {
-			return;
-		}
-
-		value.push({
-			ingredientCode: ingredient,
-			unitCode: 'piece',
-			unitSystemCode: 'imperial',
-			quantity: parseFloat(quantity),
-			position: 0
-		});
-
-		quantity = '';
-		name = '';
+		quantity = 1;
+		unit = undefined;
+		unitSearch = '';
+		ingredient = undefined;
+		ingredientSearch = '';
 	}
 
-	function removeIngredient(ingredient_code: string) {
-		value = value.filter((item) => item.ingredientCode !== ingredient_code);
+	function removeIngredient(ingredient: CreateRecipeIngredientRequest) {
+		value = value.filter(
+			(item) =>
+				item.ingredientCode !== ingredient.ingredientCode &&
+				item.unitCode !== ingredient.unitCode &&
+				item.unitSystemCode !== ingredient.unitSystemCode
+		);
 	}
 </script>
 
 <div>
 	<Label for="addIngredientButton" required={true}>{m.selectIngredients()}</Label>
 	<div>
-		{#each value as ingredient (ingredient)}
+		{#each value as ingredient (JSON.stringify( [ingredient.ingredientCode, ingredient.unitCode, ingredient.unitSystemCode] ))}
 			<div class="flex min-h-13 items-center gap-3 border-orange/15">
 				<div class="min-w-0 flex-1 text-sm text-orange">
 					<span>
-						{ingredient.quantity}
-						{ingredient.unitCode}
+						{ingredient.quantity}{appState.units.find(
+							(unit) =>
+								unit.code === ingredient.unitCode &&
+								unit.unitSystemCode === ingredient.unitSystemCode
+						)?.symbol}
 					</span>
 					<span>
-						{ingredient.ingredientCode}
+						{ingredient.ingredientName}
 					</span>
 				</div>
 
 				<button
 					type="button"
-					onclick={() => removeIngredient(ingredient.ingredientCode)}
+					onclick={() => removeIngredient(ingredient)}
 					aria-label="Remove ingredient"
 					class="rounded-full px-2 py-1 text-lg text-orange/50 transition hover:bg-orange/10 hover:text-orange"
 				>
@@ -103,6 +133,7 @@
 		<div class="w-24">
 			<SearchableSelect
 				bind:value={unit}
+				bind:search={unitSearch}
 				options={appState.units}
 				getLabel={(unit) => unit?.code.toString() ?? ''}
 			/>
@@ -112,8 +143,8 @@
 				bind:value={ingredient}
 				bind:search={ingredientSearch}
 				placeholder="Ingredient"
-				options={ingredientOptions.map((option) => option.name)}
-				getLabel={(ingredient) => ingredient}
+				options={ingredientOptions}
+				getLabel={(ingredient) => ingredient.name}
 			/>
 		</div>
 
@@ -124,7 +155,7 @@
 			}}
 			type="submit"
 			id="addIngredientButton"
-			disabled={!ingredient}
+			disabled={!ingredient || !unit || quantity <= 0}
 			aria-label="Add ingredient"
 			class="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange text-xl font-semibold text-off-white transition hover:bg-off-white hover:text-orange hover:inset-ring hover:inset-ring-orange disabled:cursor-not-allowed disabled:opacity-40"
 		>

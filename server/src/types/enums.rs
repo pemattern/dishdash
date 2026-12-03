@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "locale_code", rename_all = "lowercase")]
 pub enum LocaleCode {

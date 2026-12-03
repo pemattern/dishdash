@@ -41,8 +41,10 @@ CREATE INDEX recipe_meal_types_meal_type_code_index
 CREATE TABLE recipe_ingredients (
     recipe_id UUID NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
     ingredient_code TEXT NOT NULL REFERENCES ingredients(code) ON DELETE RESTRICT,
+    locale_code locale_code NOT NULL,
     unit_code unit_code NOT NULL,
     unit_system_code unit_system_code NOT NULL,
+    ingredient_name TEXT NOT NULL,
     position INT NOT NULL CHECK (position >= 0),
     quantity REAL NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -52,7 +54,8 @@ CREATE TABLE recipe_ingredients (
     CONSTRAINT recipe_ingredient_recipe_id_position_unique
         UNIQUE (recipe_id, position)
         DEFERRABLE INITIALLY DEFERRED,
-    FOREIGN KEY (unit_code, unit_system_code) REFERENCES units (code, unit_system_code)
+    FOREIGN KEY (unit_code, unit_system_code) REFERENCES units (code, unit_system_code),
+    FOREIGN KEY (ingredient_code, locale_code, ingredient_name) REFERENCES ingredient_names (ingredient_code, locale_code, name)
 );
 
 CREATE TRIGGER update_recipe_ingredients_updated_at

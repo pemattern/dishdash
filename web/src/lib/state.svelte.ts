@@ -1,5 +1,5 @@
 import { getUnits } from './api/client';
-import type { Unit } from './types/unit';
+import type { Unit } from './types/base';
 
 type AppState = {
 	accessToken: string | null;
