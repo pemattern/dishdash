@@ -4,6 +4,7 @@
 
 	type Props = {
 		value?: T;
+		search?: string;
 		options?: T[];
 		getLabel: (option: T) => string;
 		label?: string;
@@ -15,6 +16,7 @@
 
 	let {
 		value = $bindable<T>(),
+		search = $bindable<string>(),
 		options = [],
 		getLabel,
 		label = '',
@@ -26,7 +28,6 @@
 
 	let id = $props.id();
 	let open = $state(false);
-	let search = $state('');
 	let activeIndex = $state(0);
 
 	let container: HTMLDivElement;

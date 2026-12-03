@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { searchIngredients, type IngredientResponse } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { appState } from '#lib/state.svelte.ts';
 	import type { RecipeIngredient, Unit } from '#lib/types/unit.ts';
@@ -16,6 +17,32 @@
 	let quantity = $state('');
 	let unit = $state<Unit | null>(null);
 	let ingredient = $state<string>('');
+
+	let ingredientSearch = $state('');
+	let ingredientOptions = $state<IngredientResponse[]>([]);
+	let searchTimeout: ReturnType<typeof setTimeout>;
+
+	$effect(() => {
+		const query = ingredientSearch.trim();
+
+		clearTimeout(searchTimeout);
+
+		if (query.length < 2) {
+			ingredientOptions = [];
+			return;
+		}
+
+		searchTimeout = setTimeout(async () => {
+			try {
+				ingredientOptions = await searchIngredients(query);
+			} catch (error) {
+				console.error('Failed to search ingredients:', error);
+				ingredientOptions = [];
+			}
+		}, 300);
+
+		return () => clearTimeout(searchTimeout);
+	});
 
 	function addIngredient() {
 		if (!name.trim()) {
@@ -83,7 +110,9 @@
 		<div class="flex-8">
 			<SearchableSelect
 				bind:value={ingredient}
+				bind:search={ingredientSearch}
 				placeholder="Ingredient"
+				options={ingredientOptions.map((option) => option.name)}
 				getLabel={(ingredient) => ingredient}
 			/>
 		</div>
@@ -95,7 +124,7 @@
 			}}
 			type="submit"
 			id="addIngredientButton"
-			disabled={!name.trim()}
+			disabled={!ingredient}
 			aria-label="Add ingredient"
 			class="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange text-xl font-semibold text-off-white transition hover:bg-off-white hover:text-orange hover:inset-ring hover:inset-ring-orange disabled:cursor-not-allowed disabled:opacity-40"
 		>
