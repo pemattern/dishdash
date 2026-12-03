@@ -181,11 +181,11 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
 
             let patch_option_attrs = if is_option {
                 quote! {
-                    #[serde(default, deserialize_with = "crate::payloads::deserialize_double_option")]
+                    #[serde(default, deserialize_with = "crate::payloads::deserialize_optional_nullable")]
                 }
             } else {
                 quote! {
-                    #[serde(default)]
+                    #[serde(default, deserialize_with = "crate::payloads::deserialize_optional_non_nullable")]
                     #[schema(nullable = false)]
                 }
             };

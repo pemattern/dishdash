@@ -27,7 +27,7 @@ where
     }
 }
 
-pub fn deserialize_double_option<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+pub fn deserialize_optional_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: serde::Deserialize<'de>,
@@ -35,23 +35,29 @@ where
     serde::Deserialize::deserialize(deserializer).map(Some)
 }
 
+pub fn deserialize_optional_non_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::deserialize_double_option;
+    use lib::Payload;
     use serde::Deserialize;
 
-    #[derive(Debug, Deserialize, PartialEq)]
-    struct Patch {
-        #[serde(default, deserialize_with = "deserialize_double_option")]
-        name: Option<Option<String>>,
-
-        #[serde(default)]
-        age: Option<u32>,
+    #[derive(Debug, Deserialize, PartialEq, Payload)]
+    #[allow(dead_code)]
+    struct MockPayload {
+        name: Option<String>,
+        age: u32,
     }
 
     #[test]
     fn test_patch_omitted_fields() {
-        let patch: Patch = serde_json::from_str("{}").unwrap();
+        let patch: UpdateMockRequest = serde_json::from_str("{}").unwrap();
 
         assert_eq!(patch.name, None);
         assert_eq!(patch.age, None);
@@ -59,7 +65,8 @@ mod tests {
 
     #[test]
     fn test_patch_set_fields() {
-        let patch: Patch = serde_json::from_str(r#"{"name": "Alice", "age": 30}"#).unwrap();
+        let patch: UpdateMockRequest =
+            serde_json::from_str(r#"{"name": "Alice", "age": 30}"#).unwrap();
 
         assert_eq!(patch.name, Some(Some("Alice".to_string())));
         assert_eq!(patch.age, Some(30));
@@ -67,9 +74,17 @@ mod tests {
 
     #[test]
     fn test_patch_mixed_fields() {
-        let patch: Patch = serde_json::from_str(r#"{"name": null, "age": 30}"#).unwrap();
+        let patch: UpdateMockRequest =
+            serde_json::from_str(r#"{"name": null, "age": 30}"#).unwrap();
 
         assert_eq!(patch.name, Some(None));
         assert_eq!(patch.age, Some(30));
+    }
+
+    #[test]
+    fn test_forbidden_nullable() {
+        let result: Result<UpdateMockRequest, _> =
+            serde_json::from_str(r#"{"name": null, "age": null}"#);
+        assert!(result.is_err());
     }
 }
