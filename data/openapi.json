@@ -665,6 +665,7 @@
         "type": "object",
         "required": [
           "name",
+          "imageData",
           "durationMinutes",
           "mealTypes"
         ],
@@ -695,7 +696,8 @@
         "required": [
           "name",
           "email",
-          "password"
+          "password",
+          "avatarData"
         ],
         "properties": {
           "avatarData": {
@@ -855,6 +857,7 @@
           "createdAt",
           "updatedAt",
           "name",
+          "imageUrl",
           "durationMinutes",
           "mealTypes"
         ],
@@ -965,44 +968,21 @@
         "type": "object",
         "properties": {
           "ingredientCode": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "position": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "quantity": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": "number",
             "format": "float"
           },
           "unitCode": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/UnitCode"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/UnitCode"
           },
           "unitSystemCode": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/UnitSystemCode"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/UnitSystemCode"
           }
         }
       },
@@ -1010,10 +990,7 @@
         "type": "object",
         "properties": {
           "durationMinutes": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "imageData": {
@@ -1023,19 +1000,13 @@
             ]
           },
           "mealTypes": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": "array",
             "items": {
               "$ref": "#/components/schemas/MealTypeCode"
             }
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         }
       },
@@ -1049,22 +1020,13 @@
             ]
           },
           "email": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "password": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         }
       },
@@ -1075,7 +1037,8 @@
           "createdAt",
           "updatedAt",
           "name",
-          "email"
+          "email",
+          "avatarUrl"
         ],
         "properties": {
           "avatarUrl": {

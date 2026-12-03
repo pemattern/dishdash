@@ -1,5 +1,7 @@
 {
   "name": "dishdash-monorepo",
+  "private": true,
+  "author": "Paul Mattern",
   "version": "1.0.0",
   "description": "shares tooling across the workspace",
   "scripts": {
@@ -7,6 +9,12 @@
     "prod": "concurrently --names web,server --prefix-colors cyan,green --kill-others-on-fail \"npm --prefix web run build\" \"cargo run --release -p server\"",
     "gen": "cargo test --lib openapi::export && oazapfts data/openapi.json web/src/lib/api/client.ts --optimistic"
   },
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "web"
+  ],
   "devDependencies": {
     "concurrently": "^10.0.6",
     "nodemon": "^3.1.11",

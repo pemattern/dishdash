@@ -31,22 +31,22 @@ export type RecipeResponse = {
     createdAt: string;
     durationMinutes: number;
     id: string;
-    imageUrl?: string | null;
+    imageUrl: string | null;
     mealTypes: MealTypeCode[];
     name: string;
     updatedAt: string;
 };
 export type CreateRecipeRequest = {
     durationMinutes: number;
-    imageData?: string | null;
+    imageData: string | null;
     mealTypes: MealTypeCode[];
     name: string;
 };
 export type UpdateRecipeRequest = {
-    durationMinutes?: number | null;
+    durationMinutes?: number;
     imageData?: string | null;
-    mealTypes?: MealTypeCode[] | null;
-    name?: string | null;
+    mealTypes?: MealTypeCode[];
+    name?: string;
 };
 export type UnitCode = "piece" | "dozen" | "milligram" | "gram" | "kilogram" | "ounce" | "pound" | "milliliter" | "liter" | "teaspoon" | "tablespoon" | "fluid-ounce" | "cup" | "pint" | "quart" | "gallon";
 export type UnitSystemCode = "universal" | "imperial" | "metric" | "us-customary";
@@ -68,11 +68,11 @@ export type CreateRecipeIngredientRequest = {
     unitSystemCode: UnitSystemCode;
 };
 export type UpdateRecipeIngredientRequest = {
-    ingredientCode?: string | null;
-    position?: number | null;
-    quantity?: number | null;
-    unitCode?: UnitCode | null;
-    unitSystemCode?: UnitSystemCode | null;
+    ingredientCode?: string;
+    position?: number;
+    quantity?: number;
+    unitCode?: UnitCode;
+    unitSystemCode?: UnitSystemCode;
 };
 export type PhysicalQuantityCode = "count" | "mass" | "volume";
 export type UnitResponse = {
@@ -83,13 +83,13 @@ export type UnitResponse = {
     unitSystemCode: UnitSystemCode;
 };
 export type CreateUserRequest = {
-    avatarData?: string | null;
+    avatarData: string | null;
     email: string;
     name: string;
     password: string;
 };
 export type UserResponse = {
-    avatarUrl?: string | null;
+    avatarUrl: string | null;
     createdAt: string;
     email: string;
     id: string;
@@ -98,9 +98,9 @@ export type UserResponse = {
 };
 export type UpdateUserRequest = {
     avatarData?: string | null;
-    email?: string | null;
-    name?: string | null;
-    password?: string | null;
+    email?: string;
+    name?: string;
+    password?: string;
 };
 /**
  * Login using email and password to receive an access token and a refresh token.

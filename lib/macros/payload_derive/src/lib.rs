@@ -143,7 +143,16 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
                 .map(|name| syn::Ident::new(&name.value(), name.span()))
                 .unwrap_or_else(|| field_name.clone());
 
+            let option_attrs = if is_option(field_type) {
+                quote! {
+                    #[schema(required)]
+                }
+            } else {
+                quote! {}
+            };
+
             get_fields.push(quote! {
+                #option_attrs
                 pub #read_field_name: #field_type
             });
             get_field_names.push((read_field_name.clone(), field_name.clone()));
@@ -155,13 +164,34 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
                 .map(|name| syn::Ident::new(&name.value(), name.span()))
                 .unwrap_or_else(|| field_name.clone());
 
+            let is_option = is_option(field_type);
+            let post_option_attrs = if is_option {
+                quote! {
+                    #[schema(required)]
+                }
+            } else {
+                quote! {}
+            };
+
             post_fields.push(quote! {
+                #post_option_attrs
                 #(#helper_attrs)*
                 pub #write_field_name: #field_type
             });
 
+            let patch_option_attrs = if is_option {
+                quote! {
+                    #[serde(default, deserialize_with = "crate::payloads::deserialize_double_option")]
+                }
+            } else {
+                quote! {
+                    #[serde(default)]
+                    #[schema(nullable = false)]
+                }
+            };
+
             patch_fields.push(quote! {
-                #[serde(default, deserialize_with = "crate::payloads::deserialize_double_option")]
+                #patch_option_attrs
                 #(#helper_attrs)*
                 pub #write_field_name: Option<#field_type>
             });
@@ -224,4 +254,15 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
         #from_model_impl
     }
     .into()
+}
+
+fn is_option(ty: &syn::Type) -> bool {
+    match ty {
+        syn::Type::Path(type_path) => type_path
+            .path
+            .segments
+            .last()
+            .is_some_and(|segment| segment.ident == "Option"),
+        _ => false,
+    }
 }
