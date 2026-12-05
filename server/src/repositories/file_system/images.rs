@@ -8,7 +8,7 @@ use crate::error::{AppError, AppResult};
 
 const MAX_DIMENSION: u32 = 1920;
 
-const DATA_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../data");
+const DATA_PATH: &str = "data";
 const IMAGES_PATH: &str = concatcp!(DATA_PATH, "/images");
 const RECIPES_PATH: &str = concatcp!(IMAGES_PATH, "/recipes");
 

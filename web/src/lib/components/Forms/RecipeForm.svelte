@@ -25,7 +25,7 @@
 
 	let name: string = $state(untrack(() => recipe?.name) ?? '');
 	let imageData: string | null = $state(null);
-	let durationMinutes: number = $state(untrack(() => recipe?.durationMinutes) ?? 0);
+	let durationMinutes = $state(untrack(() => recipe?.durationMinutes) ?? undefined);
 	let durationMinutesString: string = $state(
 		untrack(() => recipe?.durationMinutes.toString()) ?? ''
 	);
@@ -41,13 +41,16 @@
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		if (recipe) {
-			await handleCreate();
-		} else {
 			await handleUpdate();
+		} else {
+			await handleCreate();
 		}
 	}
 
 	async function handleCreate() {
+		if (!durationMinutes) {
+			return;
+		}
 		const request: CreateRecipeRequest = {
 			name,
 			imageData,
@@ -115,6 +118,11 @@
 			</div>
 		</div>
 		<IngredientsEditor bind:value={ingredients} />
-		<button class="rounded-xl bg-off-white p-4 font-medium text-orange">{m.save()}</button>
+		<button
+			type="submit"
+			disabled={!name || !durationMinutes || !mealTypes || !ingredients}
+			class="hover: cursor-pointer rounded-xl bg-off-white p-4 font-medium text-orange"
+			>{m.save()}</button
+		>
 	</form>
 </div>
