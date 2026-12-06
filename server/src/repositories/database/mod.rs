@@ -22,6 +22,7 @@ pub use users::Users;
 
 impl From<sqlx::Error> for AppError {
     fn from(error: sqlx::Error) -> Self {
+        dbg!(&error);
         match error {
             sqlx::Error::Database(error) => handle_sqlx_database_error(error),
             sqlx::Error::RowNotFound => AppError::ResourceNotFound,

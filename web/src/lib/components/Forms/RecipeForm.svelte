@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		postRecipe,
+		postRecipeIngredients,
 		type CreateRecipeRequest,
 		type MealTypeCode,
 		type RecipeIngredientResponse,
@@ -51,15 +52,16 @@
 		if (!durationMinutes) {
 			return;
 		}
-		const request: CreateRecipeRequest = {
+		const createRecipeRequest: CreateRecipeRequest = {
 			name,
 			imageData,
 			durationMinutes,
 			mealTypes
 		};
 		try {
-			const recipeResponse = await postRecipe(request);
-			// const recipeIngredientResponse = await postRecipeIngredients(recipeResponse.id, );
+			console.log(JSON.stringify(ingredients, null, 2));
+			const recipeResponse = await postRecipe(createRecipeRequest);
+			await postRecipeIngredients(recipeResponse.id, ingredients);
 			await goto(resolve(routes.recipe, { id: recipeResponse.id }));
 		} catch (err) {
 			console.log(err);

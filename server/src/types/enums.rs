@@ -14,7 +14,7 @@ pub enum LocaleCode {
     PtBr,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
 #[sqlx(type_name = "meal_type_code", rename_all = "kebab-case")]
 pub enum MealTypeCode {
@@ -29,7 +29,7 @@ pub enum MealTypeCode {
     Drink,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
 #[sqlx(type_name = "physical_quantity_code", rename_all = "kebab-case")]
 pub enum PhysicalQuantityCode {
@@ -38,7 +38,7 @@ pub enum PhysicalQuantityCode {
     Volume,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
 #[sqlx(type_name = "unit_system_code", rename_all = "kebab-case")]
 pub enum UnitSystemCode {
@@ -48,7 +48,7 @@ pub enum UnitSystemCode {
     UsCustomary,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
 #[sqlx(type_name = "unit_code", rename_all = "kebab-case")]
 pub enum UnitCode {
@@ -70,7 +70,7 @@ pub enum UnitCode {
     Gallon,
 }
 
-#[derive(utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
+#[derive(Debug, utoipa::ToSchema, Serialize, Deserialize, sqlx::Type)]
 #[serde(rename_all = "kebab-case")]
 #[sqlx(type_name = "ingredient_category_code", rename_all = "kebab-case")]
 pub enum IngredientCategoryCode {

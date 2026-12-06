@@ -226,13 +226,13 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
         quote! {}
     } else {
         quote! {
-            #[derive(utoipa::ToSchema, serde::Deserialize, validator::Validate)]
+            #[derive(Debug, utoipa::ToSchema, serde::Deserialize, validator::Validate)]
             #[serde(rename_all = "camelCase")]
             pub struct #post_name {
                 #(#post_fields,)*
             }
 
-            #[derive(utoipa::ToSchema, serde::Deserialize, validator::Validate)]
+            #[derive(Debug, utoipa::ToSchema, serde::Deserialize, validator::Validate)]
             #[serde(rename_all = "camelCase")]
             pub struct #patch_name {
                 #(#patch_fields,)*
@@ -243,7 +243,7 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
     quote! {
         impl lib::Payload for #get_name {}
 
-        #[derive(utoipa::ToSchema, serde::Serialize)]
+        #[derive(Debug, utoipa::ToSchema, serde::Serialize)]
         #[serde(rename_all = "camelCase")]
         pub struct #get_name {
             #(#get_fields,)*

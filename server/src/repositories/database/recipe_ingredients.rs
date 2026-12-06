@@ -44,8 +44,8 @@ impl RecipeIngredients {
     ) -> AppResult<RecipeIngredientModel> {
         let recipe_ingredient = sqlx::query_as!(
             RecipeIngredientModel,
-            r#"INSERT INTO recipe_ingredients (recipe_id, ingredient_code, unit_code, unit_system_code, position, quantity)
-            VALUES ($1, $2, $3, $4, $5, $6)
+            r#"INSERT INTO recipe_ingredients (recipe_id, ingredient_code, locale_code, unit_code, unit_system_code, ingredient_name, position, quantity)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING
                 created_at,
                 updated_at,
@@ -59,8 +59,10 @@ impl RecipeIngredients {
                 quantity;"#,
             recipe_id,
             recipe_ingredient.ingredient_code,
+            recipe_ingredient.locale_code as LocaleCode,
             recipe_ingredient.unit_code as UnitCode,
             recipe_ingredient.unit_system_code as UnitSystemCode,
+            recipe_ingredient.ingredient_name,
             recipe_ingredient.position,
             recipe_ingredient.quantity,
         )

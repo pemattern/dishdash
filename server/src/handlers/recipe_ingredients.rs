@@ -52,6 +52,7 @@ pub async fn post_recipe_ingredients(
     AppPath(recipe_id): AppPath<Uuid>,
     ValidatedJson(recipe_ingredients): ValidatedJson<Vec<CreateRecipeIngredientRequest>>,
 ) -> AppResult<Post<Many<RecipeIngredientResponse>>> {
+    dbg!(&recipe_ingredients);
     let recipe_ingredients = state
         .recipe_service
         .create_recipe_ingredients(recipe_id, recipe_ingredients)
