@@ -5,7 +5,7 @@ use axum::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::{error::AppError, types::LocaleCode};
+use crate::{error::AppError, responses::error::ErrorCode, types::LocaleCode};
 
 fn default_locale() -> LocaleCode {
     LocaleCode::En
@@ -45,7 +45,7 @@ impl From<QueryRejection> for AppError {
     fn from(error: QueryRejection) -> Self {
         match error {
             QueryRejection::FailedToDeserializeQueryString(_error) => {
-                AppError::InvalidQueryParameter
+                AppError::new(ErrorCode::InvalidQueryParameter)
             }
             _ => unreachable!(),
         }

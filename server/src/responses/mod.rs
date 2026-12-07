@@ -2,24 +2,25 @@ pub mod auth;
 pub mod error;
 pub mod json;
 
-use std::sync::Arc;
-
 use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
 
-use crate::{error::AppError, responses::json::PrettyJson};
+use crate::{
+    error::AppError,
+    responses::{error::ErrorCode, json::PrettyJson},
+};
 
 impl From<serde_json::Error> for AppError {
     fn from(error: serde_json::Error) -> Self {
         if error.is_syntax() || error.is_eof() {
-            AppError::InvalidJsonSyntax
+            AppError::new(ErrorCode::InvalidJsonSyntax)
         } else if error.is_data() {
-            AppError::InvalidData
+            AppError::new(ErrorCode::InvalidData)
         } else {
-            AppError::Internal(Arc::new(error))
+            AppError::new_with_inner(ErrorCode::Internal, error)
         }
     }
 }

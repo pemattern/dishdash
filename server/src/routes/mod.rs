@@ -29,6 +29,7 @@ use crate::{
     error::{AppError, AppResult},
     middleware::{auth::validate_access_token_middleware, errors::handle_errors_middleware},
     openapi::modify_open_api,
+    responses::error::ErrorCode,
     routes::data::data_router,
     state::AppState,
 };
@@ -133,5 +134,5 @@ fn web_service() -> ServeDir<ServeFile> {
 }
 
 async fn method_not_allowed_fallback() -> AppResult<()> {
-    Err(AppError::HttpMethod)
+    Err(AppError::new(ErrorCode::HttpMethod))
 }

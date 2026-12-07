@@ -4,30 +4,31 @@ use axum::{
     Extension,
     response::{IntoResponse, Response},
 };
-use serde::Serialize;
+
+use crate::responses::error::ErrorCode;
 
 pub type AppResult<T> = Result<T, AppError>;
+pub type BoxedError = Arc<dyn std::error::Error + Send + Sync>;
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename = "ErrorCode", rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum AppError {
-    Internal(#[serde(skip)] Arc<dyn std::error::Error + Send + Sync>),
-    ResourceNotFound,
-    HttpMethod,
-    InvalidBasicAuth,
-    MissingBasicAuth,
-    InvalidAccessToken,
-    MissingAccessToken,
-    InvalidRefreshToken,
-    MissingRefreshToken,
-    ExpiredRefreshToken,
-    MissingUuidPath,
-    AlreadyExists,
-    InvalidData,
-    InvalidJsonSyntax,
-    MissingJsonContentType,
-    InvalidQueryParameter,
-    UnsupportedImageFormat,
+#[derive(Debug, Clone)]
+pub struct AppError {
+    pub inner: Option<BoxedError>,
+    pub error_code: ErrorCode,
+}
+
+impl AppError {
+    pub fn new(error_code: ErrorCode) -> Self {
+        let inner = None;
+        Self { inner, error_code }
+    }
+
+    pub fn new_with_inner<E: std::error::Error + Send + Sync + 'static>(
+        error_code: ErrorCode,
+        inner: E,
+    ) -> Self {
+        let inner: Option<BoxedError> = Some(Arc::new(inner));
+        Self { inner, error_code }
+    }
 }
 
 impl IntoResponse for AppError {
@@ -38,19 +39,18 @@ impl IntoResponse for AppError {
 
 impl From<tokio::io::Error> for AppError {
     fn from(error: tokio::io::Error) -> Self {
-        AppError::Internal(Arc::new(error))
+        Self::new_with_inner(ErrorCode::Internal, error)
     }
 }
 
 impl From<base64::DecodeError> for AppError {
     fn from(_error: base64::DecodeError) -> Self {
-        dbg!(&_error);
-        AppError::InvalidData
+        Self::new(ErrorCode::InvalidData)
     }
 }
 
 impl From<axum::http::Error> for AppError {
     fn from(error: axum::http::Error) -> Self {
-        Self::Internal(Arc::new(error))
+        Self::new_with_inner(ErrorCode::Internal, error)
     }
 }

@@ -18,9 +18,8 @@ pub async fn handle_errors_middleware(request: Request, next: Next) -> AppResult
     let mut response = next.run(request).await;
     let extensions = response.extensions();
     if let Some(app_error) = extensions.get::<Arc<AppError>>() {
-        match app_error.as_ref() {
-            AppError::Internal(error) => log::error!("Critical server error: {:#?}", error),
-            _ => {}
+        if let Some(inner) = app_error.inner.as_deref() {
+            log::error!("Critical server error: {:#?}", inner);
         }
         let error_response = ErrorResponse::from((**app_error).clone()).instance(uri);
         response = error_response.into_response();

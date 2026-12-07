@@ -6,7 +6,10 @@ use utoipa::{
     },
 };
 
-use crate::types::LocaleCode;
+use crate::{
+    responses::error::{ErrorCode, ErrorResponse},
+    types::LocaleCode,
+};
 
 pub fn modify_open_api(open_api: &mut OpenApi) {
     open_api.info.title = "dishdash REST API".into();
@@ -31,6 +34,12 @@ impl Modify for Mods {
         components
             .schemas
             .insert("LocaleCode".into(), LocaleCode::schema());
+        components
+            .schemas
+            .insert("ErrorCode".into(), ErrorCode::schema());
+        components
+            .schemas
+            .insert("ErrorResponse".into(), ErrorResponse::schema());
 
         components.add_security_scheme(
             "basic_auth",

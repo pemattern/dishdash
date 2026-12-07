@@ -9,6 +9,7 @@ use uuid::Uuid;
 use crate::{
     error::{AppError, AppResult},
     models::RefreshTokenModel,
+    responses::error::ErrorCode,
 };
 
 const ISSUER: &str = "dishdash";
@@ -68,21 +69,21 @@ pub fn get_valid_access_token_claims(access_token: &str) -> AppResult<Claims> {
 pub fn parse_refresh_token(composite_refresh_token: &str) -> AppResult<(Uuid, String)> {
     let (refresh_token_id_str, opaque_token) = composite_refresh_token
         .split_once('.')
-        .ok_or(AppError::InvalidRefreshToken)?;
-    let refresh_token_id =
-        Uuid::parse_str(refresh_token_id_str).map_err(|_| AppError::InvalidRefreshToken)?;
+        .ok_or(AppError::new(ErrorCode::InvalidRefreshToken))?;
+    let refresh_token_id = Uuid::parse_str(refresh_token_id_str)
+        .map_err(|_| AppError::new(ErrorCode::InvalidRefreshToken))?;
     Ok((refresh_token_id, opaque_token.into()))
 }
 
 pub fn validate_refresh_token_expiry(refresh_token: &RefreshTokenModel) -> AppResult<()> {
     if Utc::now() > refresh_token.expires_at || refresh_token.is_used {
-        return Err(AppError::ExpiredRefreshToken);
+        return Err(AppError::new(ErrorCode::ExpiredRefreshToken));
     }
     Ok(())
 }
 
 impl From<jsonwebtoken::errors::Error> for AppError {
     fn from(_error: jsonwebtoken::errors::Error) -> Self {
-        AppError::InvalidAccessToken
+        AppError::new(ErrorCode::InvalidAccessToken)
     }
 }

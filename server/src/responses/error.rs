@@ -3,16 +3,38 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
+use utoipa::ToSchema;
 
 use crate::{error::AppError, responses::json::PrettyJson};
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Default, Clone, Serialize, ToSchema)]
+pub enum ErrorCode {
+    #[default]
+    Internal,
+    ResourceNotFound,
+    HttpMethod,
+    InvalidBasicAuth,
+    MissingBasicAuth,
+    InvalidAccessToken,
+    MissingAccessToken,
+    InvalidRefreshToken,
+    MissingRefreshToken,
+    ExpiredRefreshToken,
+    MissingUuidPath,
+    AlreadyExists,
+    InvalidData,
+    InvalidJsonSyntax,
+    MissingJsonContentType,
+    InvalidQueryParameter,
+    UnsupportedImageFormat,
+}
+
+#[derive(Debug, Default, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ErrorResponse {
     title: String,
     status: u16,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    error_code: Option<AppError>,
+    error_code: ErrorCode,
     #[serde(skip_serializing_if = "Option::is_none")]
     detail: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -20,11 +42,6 @@ pub struct ErrorResponse {
 }
 
 impl ErrorResponse {
-    pub fn code(mut self, code: AppError) -> Self {
-        self.error_code = Some(code);
-        self
-    }
-
     pub fn detail(mut self, detail: &str) -> Self {
         self.detail = Some(detail.into());
         self
@@ -39,46 +56,46 @@ impl ErrorResponse {
         self.status
     }
 
-    pub fn bad_request() -> Self {
-        Self::from(StatusCode::BAD_REQUEST)
+    pub fn bad_request(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::BAD_REQUEST, error_code)
     }
 
-    pub fn unauthorized() -> Self {
-        Self::from(StatusCode::UNAUTHORIZED)
+    pub fn unauthorized(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::UNAUTHORIZED, error_code)
     }
 
-    pub fn not_found() -> Self {
-        Self::from(StatusCode::NOT_FOUND).detail("The requested resource was not found")
+    pub fn not_found(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::NOT_FOUND, error_code).detail("The requested resource was not found")
     }
 
-    pub fn method_not_allowed() -> Self {
-        Self::from(StatusCode::METHOD_NOT_ALLOWED)
+    pub fn method_not_allowed(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::METHOD_NOT_ALLOWED, error_code)
             .detail("HTTP method used is not allowed for the request URL")
     }
 
-    pub fn request_timeout() -> Self {
-        Self::from(StatusCode::REQUEST_TIMEOUT)
+    pub fn request_timeout(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::REQUEST_TIMEOUT, error_code)
     }
 
-    pub fn conflict() -> Self {
-        Self::from(StatusCode::CONFLICT)
+    pub fn conflict(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::CONFLICT, error_code)
     }
 
-    pub fn unsupported_media_type() -> Self {
-        Self::from(StatusCode::UNSUPPORTED_MEDIA_TYPE)
+    pub fn unsupported_media_type(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::UNSUPPORTED_MEDIA_TYPE, error_code)
     }
 
-    pub fn unprocessable_content() -> Self {
-        Self::from(StatusCode::UNPROCESSABLE_ENTITY)
+    pub fn unprocessable_content(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::UNPROCESSABLE_ENTITY, error_code)
     }
 
-    pub fn internal_server_error() -> Self {
-        Self::from(StatusCode::INTERNAL_SERVER_ERROR)
+    pub fn internal_server_error(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::INTERNAL_SERVER_ERROR, error_code)
             .detail("An unexpected error occured while processing the request")
     }
 
-    pub fn service_unavailable() -> Self {
-        Self::from(StatusCode::SERVICE_UNAVAILABLE)
+    pub fn service_unavailable(error_code: ErrorCode) -> Self {
+        Self::new(StatusCode::SERVICE_UNAVAILABLE, error_code)
     }
 }
 
@@ -90,54 +107,60 @@ impl IntoResponse for ErrorResponse {
 
 impl From<AppError> for ErrorResponse {
     fn from(error: AppError) -> Self {
-        match error.clone() {
-            AppError::Internal(_error) => Self::internal_server_error(),
-            AppError::ResourceNotFound => Self::not_found(),
-            AppError::HttpMethod => Self::method_not_allowed(),
-            AppError::InvalidBasicAuth => {
-                Self::unauthorized().detail("Incorrect email or password")
+        match error.error_code {
+            ErrorCode::Internal => Self::internal_server_error(error.error_code),
+            ErrorCode::ResourceNotFound => Self::not_found(error.error_code),
+            ErrorCode::HttpMethod => Self::method_not_allowed(error.error_code),
+            ErrorCode::InvalidBasicAuth => {
+                Self::unauthorized(error.error_code).detail("Incorrect email or password")
             }
-            AppError::MissingBasicAuth => Self::bad_request()
+            ErrorCode::MissingBasicAuth => Self::bad_request(error.error_code)
                 .detail("Missing `authorization` header for basic authentication"),
-            AppError::InvalidAccessToken => Self::unauthorized().detail("Access token is invalid"),
-            AppError::MissingAccessToken => Self::bad_request()
+            ErrorCode::InvalidAccessToken => {
+                Self::unauthorized(error.error_code).detail("Access token is invalid")
+            }
+            ErrorCode::MissingAccessToken => Self::bad_request(error.error_code)
                 .detail("Missing `authorization` header for bearer token authentication"),
-            AppError::InvalidRefreshToken => {
-                Self::unauthorized().detail("Refresh token is invalid")
+            ErrorCode::InvalidRefreshToken => {
+                Self::unauthorized(error.error_code).detail("Refresh token is invalid")
             }
-            AppError::MissingRefreshToken => {
-                Self::bad_request().detail("Missing `refresh_token` cookie")
+            ErrorCode::MissingRefreshToken => {
+                Self::bad_request(error.error_code).detail("Missing `refresh_token` cookie")
             }
-            AppError::ExpiredRefreshToken => {
-                Self::unauthorized().detail("Refresh token is expired")
+            ErrorCode::ExpiredRefreshToken => {
+                Self::unauthorized(error.error_code).detail("Refresh token is expired")
             }
-            AppError::MissingUuidPath => Self::bad_request().detail("Missing id in request path"),
-            AppError::AlreadyExists => Self::conflict().detail("Resource already exists"),
-            AppError::InvalidData => {
-                Self::unprocessable_content().detail("Request body contains invalid data")
+            ErrorCode::MissingUuidPath => {
+                Self::bad_request(error.error_code).detail("Missing id in request path")
             }
-            AppError::InvalidJsonSyntax => {
-                Self::bad_request().detail("JSON syntax error in request body")
+            ErrorCode::AlreadyExists => {
+                Self::conflict(error.error_code).detail("Resource already exists")
             }
-            AppError::MissingJsonContentType => Self::unsupported_media_type()
+            ErrorCode::InvalidData => Self::unprocessable_content(error.error_code)
+                .detail("Request body contains invalid data"),
+            ErrorCode::InvalidJsonSyntax => {
+                Self::bad_request(error.error_code).detail("JSON syntax error in request body")
+            }
+            ErrorCode::MissingJsonContentType => Self::unsupported_media_type(error.error_code)
                 .detail("Missing `content-type: application/json` request header"),
-            AppError::InvalidQueryParameter => {
-                Self::bad_request().detail("Request query parameters could not be deserialized")
-            }
-            AppError::UnsupportedImageFormat => {
-                Self::bad_request().detail("Image format is not supported")
+            ErrorCode::InvalidQueryParameter => Self::bad_request(error.error_code)
+                .detail("Request query parameters could not be deserialized"),
+            ErrorCode::UnsupportedImageFormat => {
+                Self::bad_request(error.error_code).detail("Image format is not supported")
             }
         }
-        .code(error)
     }
 }
 
-impl From<StatusCode> for ErrorResponse {
-    fn from(status_code: StatusCode) -> Self {
+impl ErrorResponse {
+    fn new(status_code: StatusCode, error_code: ErrorCode) -> Self {
         Self {
-            title: status_code.canonical_reason().unwrap().into(),
+            title: status_code
+                .canonical_reason()
+                .unwrap_or_else(|| "Unknown")
+                .into(),
             status: status_code.as_u16(),
-            error_code: None,
+            error_code,
             detail: None,
             instance: None,
         }

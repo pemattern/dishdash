@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use axum::{
     Json,
     extract::{FromRequest, Request, rejection::JsonRejection},
@@ -7,7 +5,7 @@ use axum::{
 use serde::de::DeserializeOwned;
 use validator::{Validate, ValidationErrors};
 
-use crate::error::AppError;
+use crate::{error::AppError, responses::error::ErrorCode};
 
 pub struct ValidatedJson<T>(pub T);
 
@@ -30,16 +28,18 @@ where
 impl From<JsonRejection> for AppError {
     fn from(error: JsonRejection) -> Self {
         match error {
-            JsonRejection::JsonDataError(_error) => AppError::InvalidData,
-            JsonRejection::JsonSyntaxError(_error) => AppError::InvalidJsonSyntax,
-            JsonRejection::MissingJsonContentType(_error) => AppError::MissingJsonContentType,
-            _ => AppError::Internal(Arc::new(error)),
+            JsonRejection::JsonDataError(_error) => AppError::new(ErrorCode::InvalidData),
+            JsonRejection::JsonSyntaxError(_error) => AppError::new(ErrorCode::InvalidJsonSyntax),
+            JsonRejection::MissingJsonContentType(_error) => {
+                AppError::new(ErrorCode::MissingJsonContentType)
+            }
+            _ => AppError::new_with_inner(ErrorCode::Internal, error),
         }
     }
 }
 
 impl From<ValidationErrors> for AppError {
     fn from(_errors: ValidationErrors) -> Self {
-        AppError::InvalidData
+        AppError::new(ErrorCode::InvalidData)
     }
 }

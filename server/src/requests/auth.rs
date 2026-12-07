@@ -8,7 +8,7 @@ use axum_extra::{
     typed_header::TypedHeaderRejectionReason,
 };
 
-use crate::error::AppError;
+use crate::{error::AppError, responses::error::ErrorCode};
 
 pub struct BasicAuth(pub Basic);
 
@@ -23,8 +23,12 @@ where
             TypedHeader::<Authorization<Basic>>::from_request_parts(parts, state)
                 .await
                 .map_err(|e| match e.reason() {
-                    TypedHeaderRejectionReason::Missing => AppError::MissingBasicAuth,
-                    TypedHeaderRejectionReason::Error(_error) => AppError::InvalidBasicAuth,
+                    TypedHeaderRejectionReason::Missing => {
+                        AppError::new(ErrorCode::MissingBasicAuth)
+                    }
+                    TypedHeaderRejectionReason::Error(_error) => {
+                        AppError::new(ErrorCode::InvalidBasicAuth)
+                    }
                     _ => unreachable!(),
                 })?;
         Ok(Self(basic))
@@ -44,8 +48,12 @@ where
             TypedHeader::<Authorization<Bearer>>::from_request_parts(parts, state)
                 .await
                 .map_err(|e| match e.reason() {
-                    TypedHeaderRejectionReason::Missing => AppError::MissingAccessToken,
-                    TypedHeaderRejectionReason::Error(_error) => AppError::InvalidAccessToken,
+                    TypedHeaderRejectionReason::Missing => {
+                        AppError::new(ErrorCode::MissingAccessToken)
+                    }
+                    TypedHeaderRejectionReason::Error(_error) => {
+                        AppError::new(ErrorCode::InvalidAccessToken)
+                    }
                     _ => unreachable!(),
                 })?;
         Ok(Self(bearer))

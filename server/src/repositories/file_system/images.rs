@@ -4,7 +4,10 @@ use image::{codecs::jpeg::JpegEncoder, imageops::FilterType};
 use tokio::fs;
 use uuid::Uuid;
 
-use crate::error::{AppError, AppResult};
+use crate::{
+    error::{AppError, AppResult},
+    responses::error::ErrorCode,
+};
 
 const MAX_DIMENSION: u32 = 1920;
 
@@ -45,13 +48,16 @@ fn process_image(bytes: &[u8]) -> AppResult<Vec<u8>> {
 
 impl From<image::ImageError> for AppError {
     fn from(_error: image::ImageError) -> Self {
-        AppError::UnsupportedImageFormat
+        AppError::new(ErrorCode::UnsupportedImageFormat)
     }
 }
 
 fn decode_base64(input: &str) -> AppResult<Vec<u8>> {
     let payload = if input.starts_with("data:") {
-        input.split_once(',').ok_or(AppError::InvalidData)?.1
+        input
+            .split_once(',')
+            .ok_or(AppError::new(ErrorCode::InvalidData))?
+            .1
     } else {
         input
     };

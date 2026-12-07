@@ -9,6 +9,7 @@ use crate::{
     auth::token::get_valid_access_token_claims,
     error::{AppError, AppResult},
     requests::auth::{BasicAuth, BearerAuth},
+    responses::error::ErrorCode,
     state::AppState,
 };
 
@@ -34,7 +35,7 @@ pub async fn validate_refresh_token_middleware(
     next: Next,
 ) -> AppResult<impl IntoResponse> {
     let Some(refresh_token_cookie) = jar.get(REFRESH_TOKEN_COOKIE) else {
-        return Err(AppError::MissingRefreshToken);
+        return Err(AppError::new(ErrorCode::MissingRefreshToken));
     };
     let refresh_token = state
         .auth_service
@@ -55,7 +56,7 @@ pub async fn validate_basic_auth_middleware(
         .auth_service
         .get_user_from_basic_auth(basic.username(), basic.password())
         .await
-        .map_err(|_| AppError::InvalidBasicAuth)?;
+        .map_err(|_| AppError::new(ErrorCode::InvalidBasicAuth))?;
     request.extensions_mut().insert(user);
     Ok(next.run(request).await)
 }

@@ -1,8 +1,6 @@
-use std::sync::Arc;
-
 use sqlx::error::DatabaseError;
 
-use crate::error::AppError;
+use crate::{error::AppError, responses::error::ErrorCode};
 
 mod ingredients;
 mod recipe_ingredients;
@@ -25,8 +23,8 @@ impl From<sqlx::Error> for AppError {
         dbg!(&error);
         match error {
             sqlx::Error::Database(error) => handle_sqlx_database_error(error),
-            sqlx::Error::RowNotFound => AppError::ResourceNotFound,
-            _ => AppError::Internal(Arc::new(error)),
+            sqlx::Error::RowNotFound => AppError::new(ErrorCode::ResourceNotFound),
+            _ => AppError::new_with_inner(ErrorCode::Internal, error),
         }
     }
 }
@@ -34,11 +32,11 @@ impl From<sqlx::Error> for AppError {
 fn handle_sqlx_database_error(error: Box<dyn DatabaseError + 'static>) -> AppError {
     use sqlx::error::ErrorKind;
     match error.kind() {
-        ErrorKind::UniqueViolation => AppError::AlreadyExists,
+        ErrorKind::UniqueViolation => AppError::new(ErrorCode::AlreadyExists),
         ErrorKind::ForeignKeyViolation
         | ErrorKind::ExclusionViolation
         | ErrorKind::NotNullViolation
-        | ErrorKind::CheckViolation => AppError::InvalidData,
-        _ => AppError::Internal(Arc::new(error)),
+        | ErrorKind::CheckViolation => AppError::new(ErrorCode::InvalidData),
+        _ => AppError::new_with_inner(ErrorCode::Internal, error),
     }
 }
