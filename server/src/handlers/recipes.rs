@@ -8,7 +8,7 @@ use crate::{
         recipe::{CreateRecipeRequest, RecipeResponse, UpdateRecipeRequest},
     },
     requests::{app_path::AppPath, validated_json::ValidatedJson},
-    responses::{Delete, Get, Patch, Post},
+    responses::{Delete, Get, Patch, Post, error::ErrorResponse},
     routes::{RECIPE_ID_PATH, RECIPES_PATH},
     state::AppState,
 };
@@ -20,7 +20,10 @@ const RECIPES_TAG: &str = "Recipes";
     get,
     path = RECIPE_ID_PATH,
     params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
-    responses((status = OK, body = RecipeResponse)),
+    responses(
+        (status = OK, body = RecipeResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPES_TAG,
 )]
@@ -36,7 +39,10 @@ pub async fn get_recipe(
 #[utoipa::path(
     get,
     path = RECIPES_PATH,
-    responses((status = OK, body = Vec<RecipeResponse>)),
+    responses(
+        (status = OK, body = Vec<RecipeResponse>),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPES_TAG,
 )]
@@ -52,7 +58,10 @@ pub async fn get_all_recipes(
     post,
     path = RECIPES_PATH,
     request_body = CreateRecipeRequest,
-    responses((status = CREATED, body = RecipeResponse)),
+    responses(
+        (status = CREATED, body = RecipeResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPES_TAG,
 )]
@@ -70,7 +79,10 @@ pub async fn post_recipe(
     path = RECIPE_ID_PATH,
     params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
     request_body = UpdateRecipeRequest,
-    responses((status = OK, body = RecipeResponse)),
+    responses(
+        (status = OK, body = RecipeResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPES_TAG,
 )]
@@ -91,7 +103,10 @@ pub async fn patch_recipe(
     delete,
     path = RECIPE_ID_PATH,
     params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
-    responses((status = NO_CONTENT)),
+    responses(
+        (status = NO_CONTENT),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPES_TAG,
 )]

@@ -10,7 +10,10 @@ use crate::{
         },
     },
     requests::{app_path::AppPath, validated_json::ValidatedJson},
-    responses::{Get, Patch, Post},
+    responses::{
+        error::ErrorResponse,
+        {Get, Patch, Post},
+    },
     routes::RECIPE_INGREDIENTS_PATH,
     state::AppState,
 };
@@ -22,7 +25,10 @@ const RECIPE_INGREDIENTS_TAG: &str = "Recipe Ingredients";
     get,
     path = RECIPE_INGREDIENTS_PATH,
     params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
-    responses((status = OK, body = Vec<RecipeIngredientResponse>)),
+    responses(
+        (status = OK, body = Vec<RecipeIngredientResponse>),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPE_INGREDIENTS_TAG,
 )]
@@ -43,7 +49,10 @@ pub async fn get_recipe_ingredients(
     path = RECIPE_INGREDIENTS_PATH,
     params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
     request_body = Vec<CreateRecipeIngredientRequest>,
-    responses((status = CREATED, body = Vec<RecipeIngredientResponse>)),
+    responses(
+        (status = CREATED, body = Vec<RecipeIngredientResponse>),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPE_INGREDIENTS_TAG,
 )]
@@ -66,7 +75,10 @@ pub async fn post_recipe_ingredients(
     path = RECIPE_INGREDIENTS_PATH,
     params(("recipe_id" = Uuid, Path, description = "Recipe UUID")),
     request_body = Vec<UpdateRecipeIngredientRequest>,
-    responses((status = CREATED, body = Vec<RecipeIngredientResponse>)),
+    responses(
+        (status = CREATED, body = Vec<RecipeIngredientResponse>),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = RECIPE_INGREDIENTS_TAG,
 )]

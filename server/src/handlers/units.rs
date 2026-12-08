@@ -3,7 +3,7 @@ use axum::extract::State;
 use crate::{
     error::AppResult,
     payloads::{Many, unit::UnitResponse},
-    responses::Get,
+    responses::{Get, error::ErrorResponse},
     routes::UNITS_PATH,
     state::AppState,
 };
@@ -14,7 +14,10 @@ const UNITS_TAG: &str = "Units";
 #[utoipa::path(
     get,
     path = UNITS_PATH,
-    responses((status = OK, body = Vec<UnitResponse>)),
+    responses(
+        (status = OK, body = Vec<UnitResponse>),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = UNITS_TAG,
 )]

@@ -6,7 +6,7 @@ use crate::{
     error::AppResult,
     payloads::user::{CreateUserRequest, UpdateUserRequest, UserResponse},
     requests::{app_path::AppPath, validated_json::ValidatedJson},
-    responses::{Delete, Get, Patch, Post},
+    responses::{Delete, Get, Patch, Post, error::ErrorResponse},
     routes::{ME_PATH, USER_ID_PATH, USERS_PATH},
     state::AppState,
 };
@@ -18,7 +18,10 @@ const USERS_TAG: &str = "Users";
     get,
     path = USER_ID_PATH,
     params(("user_id" = Uuid, Path, description = "User UUID")),
-    responses((status = OK, body = UserResponse)),
+    responses(
+        (status = OK, body = UserResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = USERS_TAG,
 )]
@@ -34,7 +37,10 @@ pub async fn get_user(
 #[utoipa::path(
     get,
     path = ME_PATH,
-    responses((status = OK, body = UserResponse)),
+    responses(
+        (status = OK, body = UserResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = USERS_TAG,
 )]
@@ -52,7 +58,10 @@ pub async fn get_me(
     post,
     path = USERS_PATH,
     request_body = CreateUserRequest,
-    responses((status = CREATED, body = UserResponse)),
+    responses(
+        (status = CREATED, body = UserResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = USERS_TAG,
 )]
@@ -70,7 +79,10 @@ pub async fn post_user(
     path = USER_ID_PATH,
     params(("user_id" = Uuid, Path, description = "User UUID")),
     request_body = UpdateUserRequest,
-    responses((status = OK, body = UserResponse)),
+    responses(
+        (status = OK, body = UserResponse),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = USERS_TAG,
 )]
@@ -88,7 +100,10 @@ pub async fn patch_user(
     delete,
     path = USER_ID_PATH,
     params(("user_id" = Uuid, Path, description = "User UUID")),
-    responses((status = NO_CONTENT)),
+    responses(
+        (status = NO_CONTENT),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("access_token" = [])),
     tag = USERS_TAG,
 )]

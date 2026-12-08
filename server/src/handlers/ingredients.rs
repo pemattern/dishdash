@@ -4,7 +4,7 @@ use crate::{
     error::AppResult,
     payloads::{Many, ingredient::IngredientResponse},
     requests::search_query::SearchQuery,
-    responses::Get,
+    responses::{Get, error::ErrorResponse},
     routes::INGREDIENTS_PATH,
     state::AppState,
 };
@@ -16,7 +16,10 @@ const INGREDIENTS_TAG: &str = "Ingredients";
     get,
     path = INGREDIENTS_PATH,
     params(SearchQuery),
-    responses((status = OK, body = Vec<IngredientResponse>)),
+    responses(
+        (status = OK, body = Vec<IngredientResponse>),
+        (status = "default", body = ErrorResponse)
+    ),
     security(("bearer_auth" = [])),
     tag = INGREDIENTS_TAG,
 )]

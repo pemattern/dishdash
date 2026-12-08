@@ -15,6 +15,14 @@ export const servers = {};
 export type LoginResponse = {
     accessToken: string;
 };
+export type ErrorCode = "Internal" | "ResourceNotFound" | "HttpMethod" | "InvalidBasicAuth" | "MissingBasicAuth" | "InvalidAccessToken" | "MissingAccessToken" | "InvalidRefreshToken" | "MissingRefreshToken" | "ExpiredRefreshToken" | "MissingUuidPath" | "AlreadyExists" | "InvalidData" | "InvalidJsonSyntax" | "MissingJsonContentType" | "InvalidQueryParameter" | "UnsupportedImageFormat";
+export type ErrorResponse = {
+    detail?: string | null;
+    errorCode: ErrorCode;
+    instance?: string | null;
+    status: number;
+    title: string;
+};
 export type RefreshResponse = {
     accessToken: string;
 };
@@ -115,6 +123,9 @@ export function login(opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: LoginResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/auth/login", {
         ...opts,
         method: "POST"
@@ -124,7 +135,12 @@ export function login(opts?: Oazapfts.RequestOpts) {
  * Logout by removing the refresh token cookie.
  */
 export function logout(opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText("/api/auth/logout", {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 204;
+    } | {
+        status: number;
+        data: ErrorResponse;
+    }>("/api/auth/logout", {
         ...opts,
         method: "POST"
     }));
@@ -136,6 +152,9 @@ export function refresh(opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: RefreshResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/auth/refresh", {
         ...opts,
         method: "POST"
@@ -148,6 +167,9 @@ export function searchIngredients(q: string, { locale, limit }: {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: IngredientResponse[];
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/ingredients${QS.query(QS.explode({
         q,
         locale,
@@ -160,6 +182,9 @@ export function getAllRecipes(opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: RecipeResponse[];
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/recipes", {
         ...opts
     }));
@@ -168,6 +193,9 @@ export function postRecipe(createRecipeRequest: CreateRecipeRequest, opts?: Oaza
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 201;
         data: RecipeResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/recipes", oazapfts.json({
         ...opts,
         method: "POST",
@@ -178,12 +206,20 @@ export function getRecipe(recipeId: string, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: RecipeResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/recipes/${encodeURIComponent(recipeId)}`, {
         ...opts
     }));
 }
 export function deleteRecipe(recipeId: string, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/api/recipes/${encodeURIComponent(recipeId)}`, {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 204;
+    } | {
+        status: number;
+        data: ErrorResponse;
+    }>(`/api/recipes/${encodeURIComponent(recipeId)}`, {
         ...opts,
         method: "DELETE"
     }));
@@ -192,6 +228,9 @@ export function patchRecipe(recipeId: string, updateRecipeRequest: UpdateRecipeR
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: RecipeResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/recipes/${encodeURIComponent(recipeId)}`, oazapfts.json({
         ...opts,
         method: "PATCH",
@@ -202,6 +241,9 @@ export function getRecipeIngredients(recipeId: string, opts?: Oazapfts.RequestOp
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: RecipeIngredientResponse[];
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/recipes/${encodeURIComponent(recipeId)}/ingredients`, {
         ...opts
     }));
@@ -210,6 +252,9 @@ export function postRecipeIngredients(recipeId: string, body: CreateRecipeIngred
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 201;
         data: RecipeIngredientResponse[];
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/recipes/${encodeURIComponent(recipeId)}/ingredients`, oazapfts.json({
         ...opts,
         method: "POST",
@@ -220,6 +265,9 @@ export function patchRecipeIngredients(recipeId: string, body: UpdateRecipeIngre
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 201;
         data: RecipeIngredientResponse[];
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/recipes/${encodeURIComponent(recipeId)}/ingredients`, oazapfts.json({
         ...opts,
         method: "PATCH",
@@ -230,6 +278,9 @@ export function getUnits(opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: UnitResponse[];
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/units", {
         ...opts
     }));
@@ -238,6 +289,9 @@ export function postUser(createUserRequest: CreateUserRequest, opts?: Oazapfts.R
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 201;
         data: UserResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/users", oazapfts.json({
         ...opts,
         method: "POST",
@@ -248,6 +302,9 @@ export function getMe(opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: UserResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>("/api/users/me", {
         ...opts
     }));
@@ -256,12 +313,20 @@ export function getUser(userId: string, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: UserResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/users/${encodeURIComponent(userId)}`, {
         ...opts
     }));
 }
 export function deleteUser(userId: string, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/api/users/${encodeURIComponent(userId)}`, {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 204;
+    } | {
+        status: number;
+        data: ErrorResponse;
+    }>(`/api/users/${encodeURIComponent(userId)}`, {
         ...opts,
         method: "DELETE"
     }));
@@ -270,6 +335,9 @@ export function patchUser(userId: string, updateUserRequest: UpdateUserRequest, 
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: UserResponse;
+    } | {
+        status: number;
+        data: ErrorResponse;
     }>(`/api/users/${encodeURIComponent(userId)}`, oazapfts.json({
         ...opts,
         method: "PATCH",
