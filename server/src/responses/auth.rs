@@ -6,6 +6,9 @@ use serde::Serialize;
 
 use crate::{middleware::auth::REFRESH_TOKEN_COOKIE, responses::json::PrettyJson};
 
+// 60 days
+const REFRESH_TOKEN_MAX_AGE: usize = 2 * 30 * 24 * 60 * 60;
+
 #[derive(utoipa::ToSchema, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginResponse {
@@ -49,7 +52,7 @@ impl IntoResponse for LoginResponse {
                 (header::PRAGMA, "no-cache"),
                 (
                     header::SET_COOKIE,
-                    &set_refresh_token_cookie(&self.refresh_token),
+                    &set_refresh_token_cookie(&self.refresh_token, REFRESH_TOKEN_MAX_AGE),
                 ),
             ],
             PrettyJson(self),
@@ -67,7 +70,7 @@ impl IntoResponse for RefreshResponse {
                 (header::PRAGMA, "no-cache"),
                 (
                     header::SET_COOKIE,
-                    &set_refresh_token_cookie(&self.refresh_token),
+                    &set_refresh_token_cookie(&self.refresh_token, REFRESH_TOKEN_MAX_AGE),
                 ),
             ],
             PrettyJson(self),
@@ -76,18 +79,16 @@ impl IntoResponse for RefreshResponse {
     }
 }
 
-fn set_refresh_token_cookie(refresh_token: &str) -> String {
+fn set_refresh_token_cookie(refresh_token: &str, max_age: usize) -> String {
     // Secure; can only be added when using HTTPS
     format!(
-        "{}={}; HttpOnly; SameSite=Strict",
-        REFRESH_TOKEN_COOKIE, refresh_token
+        "{}={}; HttpOnly; SameSite=Strict; Max-Age={}",
+        REFRESH_TOKEN_COOKIE, refresh_token, max_age
     )
 }
 
 fn reset_refresh_token_cookie() -> String {
-    let mut cookie = set_refresh_token_cookie("");
-    cookie.push_str("; MaxAge=0");
-    cookie
+    set_refresh_token_cookie("", 0)
 }
 
 pub struct LogoutResponse;
