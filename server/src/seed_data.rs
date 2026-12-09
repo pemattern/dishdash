@@ -6,7 +6,7 @@ use tokio::{
     io::{AsyncReadExt, AsyncSeekExt, BufReader},
 };
 
-const SEED_DATA_PATH: &str = "seed_data/";
+const SEED_DATA_PATH: &str = "server/seed_data/";
 const INGREDIENTS_CSV: &str = "ingredients.csv";
 const INGREDIENT_NAMES_CSV: &str = "ingredient_names.csv";
 
@@ -25,8 +25,7 @@ async fn upsert_seed_data(
     upsert_table_query: &'static str,
 ) -> Result<(), Box<dyn Error>> {
     // fixes paths for tests
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.push(SEED_DATA_PATH);
+    let mut path = PathBuf::from(SEED_DATA_PATH);
     path.push(csv_file_name);
     let mut file = File::open(&path).await?;
     let checksum = checksum_file(&mut file).await?;
