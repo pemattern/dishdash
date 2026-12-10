@@ -68,13 +68,9 @@ impl RecipeService {
         let recipe_meal_types =
             RecipeMealTypes::insert_multiple(&mut *tx, &inserted_recipe.id, &recipe.meal_types)
                 .await?;
-        // TODO: add insert multiple
-        let mut recipe_ingredients = Vec::new();
-        for ingredient in recipe.ingredients {
-            let recipe_ingredient =
-                RecipeIngredients::insert(&mut *tx, &inserted_recipe.id, ingredient).await?;
-            recipe_ingredients.push(recipe_ingredient);
-        }
+        let recipe_ingredients =
+            RecipeIngredients::insert_multiple(&mut *tx, &inserted_recipe.id, &recipe.ingredients)
+                .await?;
         tx.commit().await?;
         Ok((inserted_recipe, recipe_meal_types, recipe_ingredients).into())
     }

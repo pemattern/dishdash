@@ -13,7 +13,7 @@ use crate::{
 };
 
 const ISSUER: &str = "dishdash";
-const ACCESS_TOKEN_VALIDITY_DURATION: Duration = Duration::from_mins(15);
+pub const ACCESS_TOKEN_VALIDITY_DURATION: Duration = Duration::from_hours(1);
 const JWT_SECRET_ENV_KEY: &str = "JWT_SECRET";
 const KEY_LENGTH: usize = 32;
 static ENCRYPTION_KEY: LazyLock<String> = LazyLock::new(|| {
@@ -62,6 +62,7 @@ pub fn get_valid_access_token_claims(access_token: &str) -> AppResult<Claims> {
     let key = DecodingKey::from_secret(ENCRYPTION_KEY.as_bytes());
     let mut validation = Validation::new(jsonwebtoken::Algorithm::HS256);
     validation.set_issuer(&[ISSUER]);
+    validation.validate_exp = true;
     let token_data = decode::<Claims>(access_token, &key, &validation)?;
     Ok(token_data.claims)
 }

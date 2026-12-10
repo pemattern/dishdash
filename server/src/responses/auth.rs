@@ -4,7 +4,10 @@ use axum::{
 };
 use serde::Serialize;
 
-use crate::{middleware::auth::REFRESH_TOKEN_COOKIE, responses::json::PrettyJson};
+use crate::{
+    auth::token::ACCESS_TOKEN_VALIDITY_DURATION, middleware::auth::REFRESH_TOKEN_COOKIE,
+    responses::json::PrettyJson,
+};
 
 // 60 days
 const REFRESH_TOKEN_MAX_AGE: usize = 2 * 30 * 24 * 60 * 60;
@@ -13,14 +16,17 @@ const REFRESH_TOKEN_MAX_AGE: usize = 2 * 30 * 24 * 60 * 60;
 #[serde(rename_all = "camelCase")]
 pub struct LoginResponse {
     pub access_token: String,
+    pub expires_in: u64,
     #[serde(skip)]
     pub refresh_token: String,
 }
 
 impl LoginResponse {
     pub fn new(access_token: String, refresh_token: String) -> Self {
+        let expires_in = ACCESS_TOKEN_VALIDITY_DURATION.as_secs();
         Self {
             access_token,
+            expires_in,
             refresh_token,
         }
     }
