@@ -1,11 +1,12 @@
 <script lang="ts">
 	import {
+		patchRecipe,
 		postRecipe,
-		postRecipeIngredients,
+		type CreateRecipeIngredientRequest,
 		type CreateRecipeRequest,
 		type MealTypeCode,
-		type RecipeIngredientResponse,
-		type RecipeResponse
+		type RecipeResponse,
+		type UpdateRecipeRequest
 	} from '#lib/api/client.ts';
 	import ImageUpload from '#lib/components/ImageUpload.svelte';
 	import IngredientsEditor from '#lib/components/IngredientsEditor.svelte';
@@ -19,10 +20,9 @@
 
 	type Props = {
 		recipe?: RecipeResponse;
-		ingredients?: RecipeIngredientResponse[];
 	};
 
-	let { recipe, ingredients = [] }: Props = $props();
+	let { recipe }: Props = $props();
 
 	let name: string = $state(untrack(() => recipe?.name) ?? '');
 	let imageData: string | null = $state(null);
@@ -31,6 +31,9 @@
 		untrack(() => recipe?.durationMinutes.toString()) ?? ''
 	);
 	let mealTypes: MealTypeCode[] = $state(untrack(() => recipe?.mealTypes) ?? []);
+	let ingredients: CreateRecipeIngredientRequest[] = $state(
+		untrack(() => recipe?.ingredients) ?? []
+	);
 
 	$effect(() => {
 		let value = parseInt(durationMinutesString);
@@ -60,19 +63,35 @@
 			name,
 			imageData,
 			durationMinutes,
-			mealTypes
+			mealTypes,
+			ingredients
 		};
 		try {
-			console.log(JSON.stringify(ingredients, null, 2));
 			const recipeResponse = await postRecipe(createRecipeRequest);
-			await postRecipeIngredients(recipeResponse.id, ingredients);
 			return recipeResponse.id;
 		} catch (err) {
 			console.log(err);
 		}
 	}
 
-	async function handleUpdate() {}
+	async function handleUpdate() {
+		if (!recipe) {
+			return;
+		}
+		const updateRecipeRequest: UpdateRecipeRequest = {
+			name,
+			imageData,
+			durationMinutes,
+			mealTypes,
+			ingredients
+		};
+		try {
+			const recipeResponse = await patchRecipe(recipe.id, updateRecipeRequest);
+			return recipeResponse.id;
+		} catch (err) {
+			console.log(err);
+		}
+	}
 
 	async function fileToBase64(file: File): Promise<string> {
 		return new Promise((resolve, reject) => {

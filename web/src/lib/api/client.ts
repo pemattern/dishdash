@@ -34,28 +34,6 @@ export type IngredientResponse = {
     name: string;
     namePlural: string;
 };
-export type MealTypeCode = "breakfast" | "brunch" | "lunch" | "dinner" | "snack" | "dessert" | "appetizer" | "side-dish" | "drink";
-export type RecipeResponse = {
-    createdAt: string;
-    durationMinutes: number;
-    id: string;
-    imageUrl: string | null;
-    mealTypes: MealTypeCode[];
-    name: string;
-    updatedAt: string;
-};
-export type CreateRecipeRequest = {
-    durationMinutes: number;
-    imageData: string | null;
-    mealTypes: MealTypeCode[];
-    name: string;
-};
-export type UpdateRecipeRequest = {
-    durationMinutes?: number;
-    imageData?: string | null;
-    mealTypes?: MealTypeCode[];
-    name?: string;
-};
 export type UnitCode = "piece" | "dozen" | "milligram" | "gram" | "kilogram" | "ounce" | "pound" | "milliliter" | "liter" | "teaspoon" | "tablespoon" | "fluid-ounce" | "cup" | "pint" | "quart" | "gallon";
 export type UnitSystemCode = "universal" | "imperial" | "metric" | "us-customary";
 export type RecipeIngredientResponse = {
@@ -70,6 +48,17 @@ export type RecipeIngredientResponse = {
     unitSystemCode: UnitSystemCode;
     updatedAt: string;
 };
+export type MealTypeCode = "breakfast" | "brunch" | "lunch" | "dinner" | "snack" | "dessert" | "appetizer" | "side-dish" | "drink";
+export type RecipeResponse = {
+    createdAt: string;
+    durationMinutes: number;
+    id: string;
+    imageUrl: string | null;
+    ingredients: RecipeIngredientResponse[];
+    mealTypes: MealTypeCode[];
+    name: string;
+    updatedAt: string;
+};
 export type CreateRecipeIngredientRequest = {
     ingredientCode: string;
     ingredientName: string;
@@ -78,6 +67,20 @@ export type CreateRecipeIngredientRequest = {
     quantity: number;
     unitCode: UnitCode;
     unitSystemCode: UnitSystemCode;
+};
+export type CreateRecipeRequest = {
+    durationMinutes: number;
+    imageData: string | null;
+    ingredients: CreateRecipeIngredientRequest[];
+    mealTypes: MealTypeCode[];
+    name: string;
+};
+export type UpdateRecipeRequest = {
+    durationMinutes?: number;
+    imageData?: string | null;
+    ingredients?: CreateRecipeIngredientRequest[];
+    mealTypes?: MealTypeCode[];
+    name?: string;
 };
 export type UpdateRecipeIngredientRequest = {
     ingredientCode?: string;
