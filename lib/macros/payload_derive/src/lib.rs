@@ -7,12 +7,6 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
 
-    if !matches!(input.vis, syn::Visibility::Inherited) {
-        return syn::Error::new_spanned(&input.vis, "Payload structs must have private visibility")
-            .to_compile_error()
-            .into();
-    }
-
     let name_str = name.to_string();
     let Some(base_name) = name_str.strip_suffix("Payload") else {
         return syn::Error::new_spanned(
@@ -89,6 +83,8 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
     for field in fields {
         let field_name = field.ident.as_ref().unwrap();
         let field_type = &field.ty;
+        let response_type = transform_payload_type(field_type, &PayloadType::Response);
+        let create_type = transform_payload_type(field_type, &PayloadType::CreateRequest);
 
         let mut helper_attrs = Vec::new();
 
@@ -143,7 +139,7 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
                 .map(|name| syn::Ident::new(&name.value(), name.span()))
                 .unwrap_or_else(|| field_name.clone());
 
-            let option_attrs = if is_option(field_type) {
+            let option_attrs = if is_option(&response_type) {
                 quote! {
                     #[schema(required)]
                 }
@@ -153,7 +149,7 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
 
             get_fields.push(quote! {
                 #option_attrs
-                pub #read_field_name: #field_type
+                pub #read_field_name: #response_type
             });
             get_field_names.push((read_field_name.clone(), field_name.clone()));
         }
@@ -176,7 +172,7 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
             post_fields.push(quote! {
                 #post_option_attrs
                 #(#helper_attrs)*
-                pub #write_field_name: #field_type
+                pub #write_field_name: #create_type
             });
 
             let patch_option_attrs = if is_option {
@@ -193,14 +189,14 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
             patch_fields.push(quote! {
                 #patch_option_attrs
                 #(#helper_attrs)*
-                pub #write_field_name: Option<#field_type>
+                pub #write_field_name: Option<#create_type>
             });
         }
     }
 
-    let get_name = syn::Ident::new(&format!("{}Response", base_name), base_name.span());
-    let post_name = syn::Ident::new(&format!("Create{}Request", base_name), base_name.span());
-    let patch_name = syn::Ident::new(&format!("Update{}Request", base_name), base_name.span());
+    let get_name = generate_name(&base_name, &PayloadType::Response);
+    let post_name = generate_name(&base_name, &PayloadType::CreateRequest);
+    let patch_name = generate_name(&base_name, &PayloadType::UpdateRequest);
 
     let from_model_impl = if let Some(model) = from_model {
         let mappings = get_field_names.iter().map(|(response_field, model_field)| {
@@ -226,7 +222,7 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
         quote! {}
     } else {
         quote! {
-            #[derive(Debug, utoipa::ToSchema, serde::Deserialize, validator::Validate)]
+            #[derive(Debug, utoipa::ToSchema, serde::Serialize, serde::Deserialize, validator::Validate)]
             #[serde(rename_all = "camelCase")]
             pub struct #post_name {
                 #(#post_fields,)*
@@ -256,6 +252,20 @@ pub fn generate_payloads(input: TokenStream) -> TokenStream {
     .into()
 }
 
+fn generate_name(base_name: &syn::Ident, payload_type: &PayloadType) -> syn::Ident {
+    match payload_type {
+        PayloadType::Response => {
+            syn::Ident::new(&format!("{}Response", base_name), base_name.span())
+        }
+        PayloadType::CreateRequest => {
+            syn::Ident::new(&format!("Create{}Request", base_name), base_name.span())
+        }
+        PayloadType::UpdateRequest => {
+            syn::Ident::new(&format!("Update{}Request", base_name), base_name.span())
+        }
+    }
+}
+
 fn is_option(ty: &syn::Type) -> bool {
     match ty {
         syn::Type::Path(type_path) => type_path
@@ -265,4 +275,62 @@ fn is_option(ty: &syn::Type) -> bool {
             .is_some_and(|segment| segment.ident == "Option"),
         _ => false,
     }
+}
+
+fn transform_payload_type(ty: &syn::Type, payload_type: &PayloadType) -> syn::Type {
+    match ty {
+        syn::Type::Path(type_path) => {
+            let mut type_path = type_path.clone();
+
+            for segment in &mut type_path.path.segments {
+                if let syn::PathArguments::AngleBracketed(args) = &mut segment.arguments {
+                    for arg in &mut args.args {
+                        if let syn::GenericArgument::Type(inner_ty) = arg {
+                            *inner_ty = transform_payload_type(inner_ty, payload_type);
+                        }
+                    }
+                }
+            }
+
+            if let Some(segment) = type_path.path.segments.last_mut() {
+                let name = segment.ident.clone();
+                let name_str = name.to_string();
+                if let Some(base_name) = name_str.strip_suffix("Payload") {
+                    let base_name = syn::Ident::new(base_name, name.span());
+                    segment.ident = generate_name(&base_name, payload_type);
+                }
+            }
+            syn::Type::Path(type_path)
+        }
+
+        syn::Type::Reference(reference) => {
+            let mut reference = reference.clone();
+            reference.elem = Box::new(transform_payload_type(&reference.elem, payload_type));
+            syn::Type::Reference(reference)
+        }
+
+        syn::Type::Array(array) => {
+            let mut array = array.clone();
+            array.elem = Box::new(transform_payload_type(&array.elem, payload_type));
+            syn::Type::Array(array)
+        }
+
+        syn::Type::Tuple(tuple) => {
+            let mut tuple = tuple.clone();
+            tuple.elems = tuple
+                .elems
+                .iter()
+                .map(|ty| transform_payload_type(ty, payload_type))
+                .collect();
+            syn::Type::Tuple(tuple)
+        }
+
+        _ => ty.clone(),
+    }
+}
+
+enum PayloadType {
+    Response,
+    CreateRequest,
+    UpdateRequest,
 }

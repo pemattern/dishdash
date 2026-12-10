@@ -3,6 +3,7 @@ members = [
     "server",
     "lib",
     "lib/macros/payload_derive",
+    "lib/macros/split_fields",
 ]
 resolver = "3"
 

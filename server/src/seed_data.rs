@@ -24,8 +24,13 @@ async fn upsert_seed_data(
     copy_csv_query: &'static str,
     upsert_table_query: &'static str,
 ) -> Result<(), Box<dyn Error>> {
-    // fixes paths for tests
-    let mut path = PathBuf::from(SEED_DATA_PATH);
+    #[cfg(test)]
+    let mut path = PathBuf::from("..");
+
+    #[cfg(not(test))]
+    let mut path = PathBuf::from(".");
+
+    path.push(SEED_DATA_PATH);
     path.push(csv_file_name);
     let mut file = File::open(&path).await?;
     let checksum = checksum_file(&mut file).await?;

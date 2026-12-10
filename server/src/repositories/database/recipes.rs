@@ -12,7 +12,7 @@ pub struct Recipes;
 impl Recipes {
     pub async fn select_by_recipe_id<'a>(
         executor: impl PgExecutor<'a>,
-        id: Uuid,
+        id: &Uuid,
     ) -> AppResult<RecipeModel> {
         let user = sqlx::query_as!(RecipeModel, "SELECT * FROM recipes WHERE id = $1;", id)
             .fetch_one(executor)

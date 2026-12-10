@@ -5,4 +5,4 @@
 	let { data }: PageProps = $props();
 </script>
 
-<RecipeForm recipe={data.recipe} />
+<RecipeForm recipe={data.recipe} ingredients={data.ingredients} />

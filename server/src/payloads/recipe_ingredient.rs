@@ -10,7 +10,7 @@ use crate::{
 #[allow(dead_code)]
 #[derive(Payload)]
 #[payload(from_model = RecipeIngredientModel)]
-struct RecipeIngredientPayload {
+pub struct RecipeIngredientPayload {
     #[payload(read_only)]
     pub created_at: DateTime<Utc>,
     #[payload(read_only)]

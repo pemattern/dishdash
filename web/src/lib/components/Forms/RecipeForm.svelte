@@ -41,10 +41,14 @@
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
+		let recipeId = recipe?.id;
 		if (recipe) {
 			await handleUpdate();
 		} else {
-			await handleCreate();
+			recipeId = await handleCreate();
+		}
+		if (recipeId) {
+			await goto(resolve(routes.recipe, { id: recipeId }));
 		}
 	}
 
@@ -62,7 +66,7 @@
 			console.log(JSON.stringify(ingredients, null, 2));
 			const recipeResponse = await postRecipe(createRecipeRequest);
 			await postRecipeIngredients(recipeResponse.id, ingredients);
-			await goto(resolve(routes.recipe, { id: recipeResponse.id }));
+			return recipeResponse.id;
 		} catch (err) {
 			console.log(err);
 		}

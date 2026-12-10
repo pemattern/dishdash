@@ -3,7 +3,10 @@ use lib::Payload;
 use uuid::Uuid;
 
 use crate::{
-    models::{RecipeMealTypeModel, RecipeModel},
+    models::{RecipeIngredientModel, RecipeMealTypeModel, RecipeModel},
+    payloads::recipe_ingredient::{
+        CreateRecipeIngredientRequest, RecipeIngredientPayload, RecipeIngredientResponse,
+    },
     types::MealTypeCode,
 };
 
@@ -21,11 +24,29 @@ struct RecipePayload {
     pub image_url: Option<String>,
     pub duration_minutes: i32,
     pub meal_types: Vec<MealTypeCode>,
+    pub ingredients: Vec<RecipeIngredientPayload>,
 }
 
-impl From<(RecipeModel, Vec<RecipeMealTypeModel>)> for RecipeResponse {
-    fn from(value: (RecipeModel, Vec<RecipeMealTypeModel>)) -> Self {
+impl
+    From<(
+        RecipeModel,
+        Vec<RecipeMealTypeModel>,
+        Vec<RecipeIngredientModel>,
+    )> for RecipeResponse
+{
+    fn from(
+        value: (
+            RecipeModel,
+            Vec<RecipeMealTypeModel>,
+            Vec<RecipeIngredientModel>,
+        ),
+    ) -> Self {
         let meal_types = value.1.into_iter().map(|mt| mt.meal_type_code).collect();
+        let ingredients = value
+            .2
+            .into_iter()
+            .map(|ri| RecipeIngredientResponse::from(ri))
+            .collect();
         Self {
             id: value.0.id,
             created_at: value.0.created_at,
@@ -34,6 +55,7 @@ impl From<(RecipeModel, Vec<RecipeMealTypeModel>)> for RecipeResponse {
             image_url: value.0.image_url,
             duration_minutes: value.0.duration_minutes,
             meal_types,
+            ingredients,
         }
     }
 }

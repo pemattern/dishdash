@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 payload_derive = { path = "macros/payload_derive" }
+split_fields = { path = "macros/split_fields" }

@@ -8,11 +8,11 @@ use axum::{
 use crate::responses::error::ErrorCode;
 
 pub type AppResult<T> = Result<T, AppError>;
-pub type BoxedError = Arc<dyn std::error::Error + Send + Sync>;
+pub type ArcedError = Arc<dyn std::error::Error + Send + Sync>;
 
 #[derive(Debug, Clone)]
 pub struct AppError {
-    pub inner: Option<BoxedError>,
+    pub inner: Option<ArcedError>,
     pub error_code: ErrorCode,
 }
 
@@ -26,7 +26,7 @@ impl AppError {
         error_code: ErrorCode,
         inner: E,
     ) -> Self {
-        let inner: Option<BoxedError> = Some(Arc::new(inner));
+        let inner: Option<ArcedError> = Some(Arc::new(inner));
         Self { inner, error_code }
     }
 }

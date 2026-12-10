@@ -101,23 +101,37 @@ mod tests {
     use uuid::Uuid;
 
     use crate::{
-        auth::token::generate_access_token, create_router, seed_data::upsert_seed_data_tables,
-        types::MealTypeCode,
+        auth::token::generate_access_token,
+        create_router,
+        payloads::recipe_ingredient::CreateRecipeIngredientRequest,
+        seed_data::upsert_seed_data_tables,
+        types::{LocaleCode, MealTypeCode, UnitCode, UnitSystemCode},
     };
 
     #[sqlx::test]
     async fn insert_recipe(pool: PgPool) {
+        upsert_seed_data_tables(&pool).await.unwrap();
         let app = create_router(pool);
         let token = generate_access_token(Uuid::nil()).unwrap();
         let name = "pumpkin soup";
         let image_data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEUAAACnej3aAAAAAXRSTlMAQObYZgAAAApJREFUCNdjYAAAAAIAAeIhvDMAAAAASUVORK5CYII=";
         let duration = 10;
         let meal_types = vec![MealTypeCode::Dinner, MealTypeCode::SideDish];
+        let ingredients = vec![CreateRecipeIngredientRequest {
+            ingredient_code: "oregano".into(),
+            locale_code: LocaleCode::En,
+            unit_code: UnitCode::Gram,
+            unit_system_code: UnitSystemCode::Metric,
+            ingredient_name: "oregano".into(),
+            position: 0,
+            quantity: 3.,
+        }];
         let json = json!({
             "name": name,
             "imageData": image_data,
             "durationMinutes": duration,
             "mealTypes": meal_types,
+            "ingredients": ingredients,
         });
         let response = app
             .clone()
@@ -137,6 +151,7 @@ mod tests {
         let schema: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(schema["name"], name);
         assert_eq!(schema["durationMinutes"], duration);
+        assert!(schema["ingredients"].as_array().is_some());
     }
 
     #[sqlx::test]

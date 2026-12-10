@@ -32,8 +32,9 @@ impl RecipeService {
 
     pub async fn find_recipe_by_id(&self, recipe_id: Uuid) -> AppResult<RecipeResponse> {
         let recipe = tokio::try_join!(
-            Recipes::select_by_recipe_id(&self.pool, recipe_id),
+            Recipes::select_by_recipe_id(&self.pool, &recipe_id),
             RecipeMealTypes::select_by_recipe_id(&self.pool, &recipe_id),
+            RecipeIngredients::select_by_recipe_id(&self.pool, &recipe_id)
         )?;
         Ok(recipe.into())
     }
@@ -44,7 +45,9 @@ impl RecipeService {
         for recipe in recipes {
             let recipe_meal_types =
                 RecipeMealTypes::select_by_recipe_id(&self.pool, &recipe.id).await?;
-            response.push((recipe, recipe_meal_types).into())
+            let recipe_ingredients =
+                RecipeIngredients::select_by_recipe_id(&self.pool, &recipe.id).await?;
+            response.push((recipe, recipe_meal_types, recipe_ingredients).into())
         }
         Ok(response.into())
     }
@@ -54,7 +57,7 @@ impl RecipeService {
         recipe_id: Uuid,
     ) -> AppResult<Many<RecipeIngredientResponse>> {
         let recipe_ingredients =
-            RecipeIngredients::select_by_recipe_id(&self.pool, recipe_id).await?;
+            RecipeIngredients::select_by_recipe_id(&self.pool, &recipe_id).await?;
         Ok(recipe_ingredients.into())
     }
 
@@ -65,8 +68,15 @@ impl RecipeService {
         let recipe_meal_types =
             RecipeMealTypes::insert_multiple(&mut *tx, &inserted_recipe.id, &recipe.meal_types)
                 .await?;
+        // TODO: add insert multiple
+        let mut recipe_ingredients = Vec::new();
+        for ingredient in recipe.ingredients {
+            let recipe_ingredient =
+                RecipeIngredients::insert(&mut *tx, &inserted_recipe.id, ingredient).await?;
+            recipe_ingredients.push(recipe_ingredient);
+        }
         tx.commit().await?;
-        Ok((inserted_recipe, recipe_meal_types).into())
+        Ok((inserted_recipe, recipe_meal_types, recipe_ingredients).into())
     }
 
     pub async fn create_recipe_ingredient(
@@ -75,7 +85,7 @@ impl RecipeService {
         recipe_ingredient: CreateRecipeIngredientRequest,
     ) -> AppResult<RecipeIngredientResponse> {
         let recipe_ingredient =
-            RecipeIngredients::insert(&self.pool, recipe_id, recipe_ingredient).await?;
+            RecipeIngredients::insert(&self.pool, &recipe_id, recipe_ingredient).await?;
         Ok(recipe_ingredient.into())
     }
 
@@ -88,7 +98,7 @@ impl RecipeService {
         let mut inserted_recipe_ingredients = Vec::with_capacity(recipe_ingredients.len());
         for recipe_ingredient in recipe_ingredients {
             let inserted_recipe_ingredient =
-                RecipeIngredients::insert(&mut *tx, recipe_id, recipe_ingredient).await?;
+                RecipeIngredients::insert(&mut *tx, &recipe_id, recipe_ingredient).await?;
             inserted_recipe_ingredients.push(inserted_recipe_ingredient);
         }
         tx.commit().await?;
@@ -122,8 +132,21 @@ impl RecipeService {
         } else {
             recipe_meal_types = RecipeMealTypes::select_by_recipe_id(&mut *tx, &recipe_id).await?;
         }
+        let recipe_ingredients;
+        if let Some(recipe_request_ingredients) = recipe_request.ingredients {
+            let _ = RecipeIngredients::delete_by_recipe_id(&mut *tx, &recipe_id).await?;
+            recipe_ingredients = RecipeIngredients::insert_multiple(
+                &mut *tx,
+                &recipe_id,
+                &recipe_request_ingredients,
+            )
+            .await?;
+        } else {
+            recipe_ingredients =
+                RecipeIngredients::select_by_recipe_id(&mut *tx, &recipe_id).await?;
+        }
         tx.commit().await?;
-        Ok((recipe, recipe_meal_types).into())
+        Ok((recipe, recipe_meal_types, recipe_ingredients).into())
     }
 
     pub async fn update_recipe_ingredient(
