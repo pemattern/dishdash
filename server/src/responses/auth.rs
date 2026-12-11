@@ -32,42 +32,7 @@ impl LoginResponse {
     }
 }
 
-#[derive(utoipa::ToSchema, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RefreshResponse {
-    pub access_token: String,
-    #[serde(skip)]
-    pub refresh_token: String,
-}
-
-impl RefreshResponse {
-    pub fn new(access_token: String, refresh_token: String) -> Self {
-        Self {
-            access_token,
-            refresh_token,
-        }
-    }
-}
-
 impl IntoResponse for LoginResponse {
-    fn into_response(self) -> Response {
-        (
-            StatusCode::OK,
-            [
-                (header::CACHE_CONTROL, "no-store"),
-                (header::PRAGMA, "no-cache"),
-                (
-                    header::SET_COOKIE,
-                    &set_refresh_token_cookie(&self.refresh_token, REFRESH_TOKEN_MAX_AGE),
-                ),
-            ],
-            PrettyJson(self),
-        )
-            .into_response()
-    }
-}
-
-impl IntoResponse for RefreshResponse {
     fn into_response(self) -> Response {
         (
             StatusCode::OK,

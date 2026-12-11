@@ -5,7 +5,7 @@ use crate::{
     error::AppResult,
     models::{RefreshTokenModel, UserModel},
     responses::{
-        auth::{LoginResponse, LogoutResponse, RefreshResponse},
+        auth::{LoginResponse, LogoutResponse},
         error::ErrorResponse,
     },
     routes::{LOGIN_PATH, LOGOUT_PATH, REFRESH_PATH},
@@ -43,7 +43,7 @@ pub async fn login(
     post,
     path = REFRESH_PATH,
     responses(
-        (status = OK, body = RefreshResponse),
+        (status = OK, body = LoginResponse),
         (status = "default", body = ErrorResponse)
     ),
     security(("refresh_token" = [])),
@@ -53,13 +53,13 @@ pub async fn login(
 pub async fn refresh(
     State(state): State<AppState>,
     Extension(refresh_token): Extension<RefreshTokenModel>,
-) -> AppResult<RefreshResponse> {
+) -> AppResult<LoginResponse> {
     let access_token = generate_access_token(refresh_token.user_id)?;
     let composite_refresh_token = state
         .auth_service
         .cycle_refresh_token(&refresh_token)
         .await?;
-    Ok(RefreshResponse::new(access_token, composite_refresh_token))
+    Ok(LoginResponse::new(access_token, composite_refresh_token))
 }
 
 #[axum::debug_handler]

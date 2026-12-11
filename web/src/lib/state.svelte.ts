@@ -2,24 +2,29 @@ import { getUnits } from './api/client';
 import type { Unit } from './types/base';
 
 type AppState = {
-	accessToken: string | null;
+	auth: AuthState | null;
 	units: Unit[] | null;
 };
 
+type AuthState = {
+	accessToken: string;
+	expiresAt: number;
+};
+
 let state = $state<AppState>({
-	accessToken: null,
+	auth: null,
 	units: null
 });
 
 export const appState = {
-	get accessToken() {
-		return state.accessToken;
+	get auth() {
+		return state.auth;
 	},
 
-	set accessToken(value) {
+	set auth(value) {
 		state = {
 			...state,
-			accessToken: value
+			auth: value
 		};
 	},
 

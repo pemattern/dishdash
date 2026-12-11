@@ -14,6 +14,7 @@ const oazapfts = Oazapfts.runtime(defaults);
 export const servers = {};
 export type LoginResponse = {
     accessToken: string;
+    expiresIn: number;
 };
 export type ErrorCode = "Internal" | "ResourceNotFound" | "HttpMethod" | "InvalidBasicAuth" | "MissingBasicAuth" | "InvalidAccessToken" | "MissingAccessToken" | "InvalidRefreshToken" | "MissingRefreshToken" | "ExpiredRefreshToken" | "MissingUuidPath" | "AlreadyExists" | "InvalidData" | "InvalidJsonSyntax" | "MissingJsonContentType" | "InvalidQueryParameter" | "UnsupportedImageFormat";
 export type ErrorResponse = {
@@ -22,9 +23,6 @@ export type ErrorResponse = {
     instance?: string | null;
     status: number;
     title: string;
-};
-export type RefreshResponse = {
-    accessToken: string;
 };
 export type LocaleCode = "de" | "en" | "es" | "fr" | "it" | "pt-BR";
 export type IngredientCategoryCode = "baking-ingredients" | "canned-preserved" | "dairy-eggs" | "flavor-enhancer" | "fruits" | "grains-cereal" | "herbs-spices" | "legumes" | "liquids" | "meat" | "nuts-seeds" | "oils-fats" | "plant-based-proteins" | "sauces-condiments" | "seafood" | "sweeteners" | "vegetables";
@@ -154,7 +152,7 @@ export function logout(opts?: Oazapfts.RequestOpts) {
 export function refresh(opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
-        data: RefreshResponse;
+        data: LoginResponse;
     } | {
         status: number;
         data: ErrorResponse;
