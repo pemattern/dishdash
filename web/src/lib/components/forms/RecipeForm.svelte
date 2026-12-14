@@ -2,9 +2,7 @@
 	import {
 		patchRecipe,
 		postRecipe,
-		type CreateRecipeIngredientRequest,
 		type CreateRecipeRequest,
-		type MealTypeCode,
 		type RecipeResponse,
 		type UpdateRecipeRequest
 	} from '#lib/api/client.ts';
@@ -48,28 +46,21 @@
 
 	let recipe = $state<CreateRecipeRequest>(untrack(() => ({ ...baseline })));
 
-	let name: string = $state(untrack(() => recipe?.name) ?? '');
-	let imageData: string | null = $state(null);
-	let durationMinutes = $state(untrack(() => recipe?.durationMinutes) ?? undefined);
 	let durationMinutesString: string = $state(
 		untrack(() => recipe?.durationMinutes.toString()) ?? ''
-	);
-	let mealTypes: MealTypeCode[] = $state(untrack(() => recipe?.mealTypes) ?? []);
-	let ingredients: CreateRecipeIngredientRequest[] = $state(
-		untrack(() => recipe?.ingredients) ?? []
 	);
 
 	$effect(() => {
 		let value = parseInt(durationMinutesString);
 		if (!isNaN(value)) {
-			durationMinutes = value;
+			recipe.durationMinutes = value;
 		}
 	});
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		let recipeId = recipe?.id;
-		if (recipe) {
+		let recipeId = initial?.id;
+		if (initial) {
 			await handleUpdate();
 		} else {
 			recipeId = await handleCreate();
@@ -80,18 +71,8 @@
 	}
 
 	async function handleCreate() {
-		if (!durationMinutes) {
-			return;
-		}
-		const createRecipeRequest: CreateRecipeRequest = {
-			name,
-			imageData,
-			durationMinutes,
-			mealTypes,
-			ingredients
-		};
 		try {
-			const recipeResponse = await postRecipe(createRecipeRequest);
+			const recipeResponse = await postRecipe(recipe);
 			return recipeResponse.id;
 		} catch (err) {
 			console.log(err);
@@ -99,7 +80,7 @@
 	}
 
 	async function handleUpdate() {
-		if (!recipe) {
+		if (!initial) {
 			return;
 		}
 		const updateRecipeRequest: UpdateRecipeRequest = {
@@ -110,7 +91,7 @@
 			ingredients
 		};
 		try {
-			const recipeResponse = await patchRecipe(recipe.id, updateRecipeRequest);
+			const recipeResponse = await patchRecipe(initial.id, updateRecipeRequest);
 			return recipeResponse.id;
 		} catch (err) {
 			console.log(err);
@@ -131,7 +112,7 @@
 
 	async function handleUpload(file: File) {
 		try {
-			imageData = await fileToBase64(file);
+			recipe.imageData = await fileToBase64(file);
 		} catch (error) {
 			console.error('Image conversion failed:', error);
 		}
@@ -143,7 +124,7 @@
 		<div class="flex flex-row gap-8">
 			<div class="flex min-w-0 flex-1 flex-col gap-8">
 				<Input
-					bind:value={name}
+					bind:value={recipe.name}
 					name="name"
 					type="text"
 					required={true}
@@ -160,16 +141,20 @@
 					step="5"
 					placeholder="25"
 				/>
-				<MealTypeSelector required={true} label={m.selectMealTypes()} bind:selected={mealTypes} />
+				<MealTypeSelector
+					required={true}
+					label={m.selectMealTypes()}
+					bind:selected={recipe.mealTypes}
+				/>
 			</div>
 			<div class="min-w-0 flex-1">
 				<ImageUpload label={m.uploadCoverPhoto()} onUpload={handleUpload} url={initial?.imageUrl} />
 			</div>
 		</div>
-		<IngredientsEditor bind:value={ingredients} />
+		<IngredientsEditor bind:value={recipe.ingredients} />
 		<button
 			type="submit"
-			disabled={!name || !durationMinutes || !mealTypes || !ingredients}
+			disabled={!recipe.name || !recipe.durationMinutes || !recipe.mealTypes || !recipe.ingredients}
 			class="hover: cursor-pointer rounded-xl bg-off-white p-4 font-medium text-orange"
 			>{m.save()}</button
 		>

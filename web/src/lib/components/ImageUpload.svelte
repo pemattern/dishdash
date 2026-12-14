@@ -1,8 +1,8 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
-	import EditButton from './Buttons/EditButton.svelte';
+	import EditButton from './buttons/EditButton.svelte';
 	import Label from './Label.svelte';
-	import RemoveButton from './Buttons/RemoveButton.svelte';
+	import RemoveButton from './buttons/RemoveButton.svelte';
 	import { LucideUpload } from '@lucide/svelte';
 
 	type Props = {
