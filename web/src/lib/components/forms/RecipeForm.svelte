@@ -19,10 +19,34 @@
 	import { untrack } from 'svelte';
 
 	type Props = {
-		recipe?: RecipeResponse;
+		initial?: RecipeResponse;
 	};
 
-	let { recipe }: Props = $props();
+	let { initial }: Props = $props();
+
+	let empty: CreateRecipeRequest = {
+		name: '',
+		durationMinutes: 0,
+		imageData: null,
+		mealTypes: [],
+		ingredients: []
+	};
+
+	function responseToCreateRequest(response?: RecipeResponse) {
+		if (!response) {
+			return undefined;
+		}
+		return {
+			...response,
+			imageData: null
+		} as CreateRecipeRequest;
+	}
+
+	let baseline = $state.raw<CreateRecipeRequest>(
+		untrack(() => $state.snapshot(responseToCreateRequest(initial) ?? empty))
+	);
+
+	let recipe = $state<CreateRecipeRequest>(untrack(() => ({ ...baseline })));
 
 	let name: string = $state(untrack(() => recipe?.name) ?? '');
 	let imageData: string | null = $state(null);
@@ -139,7 +163,7 @@
 				<MealTypeSelector required={true} label={m.selectMealTypes()} bind:selected={mealTypes} />
 			</div>
 			<div class="min-w-0 flex-1">
-				<ImageUpload label={m.uploadCoverPhoto()} onUpload={handleUpload} url={recipe?.imageUrl} />
+				<ImageUpload label={m.uploadCoverPhoto()} onUpload={handleUpload} url={initial?.imageUrl} />
 			</div>
 		</div>
 		<IngredientsEditor bind:value={ingredients} />
