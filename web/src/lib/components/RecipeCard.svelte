@@ -4,7 +4,7 @@
 	import Badge from './Badge.svelte';
 	import { routes } from '#lib/const/routes.ts';
 	import { resolve } from '$app/paths';
-	import EditButton from './Buttons/EditButton.svelte';
+	import EditButton from './buttons/EditButton.svelte';
 	import type { RecipeResponse } from '#lib/api/client.ts';
 
 	type Props = {

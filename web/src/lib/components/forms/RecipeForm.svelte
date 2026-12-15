@@ -83,19 +83,33 @@
 		if (!initial) {
 			return;
 		}
-		const updateRecipeRequest: UpdateRecipeRequest = {
-			name,
-			imageData,
-			durationMinutes,
-			mealTypes,
-			ingredients
-		};
+		const dirtyFields = getDirtyFields(recipe, baseline);
+		if (Object.keys(dirtyFields).length === 0) {
+			return initial.id;
+		}
+		const updateRecipeRequest: UpdateRecipeRequest = dirtyFields;
 		try {
 			const recipeResponse = await patchRecipe(initial.id, updateRecipeRequest);
 			return recipeResponse.id;
 		} catch (err) {
 			console.log(err);
 		}
+	}
+
+	function getDirtyFields<T extends Record<string, unknown>>(current: T, original: T): Partial<T> {
+		const dirtyFields: Partial<T> = {};
+		for (const key of Object.keys(current) as (keyof T)[]) {
+			const currentValue = current[key];
+			const originalValue = original[key];
+			const isEqual =
+				typeof currentValue === 'object' && currentValue !== null
+					? JSON.stringify(currentValue) === JSON.stringify(originalValue)
+					: Object.is(currentValue, originalValue);
+			if (!isEqual) {
+				dirtyFields[key] = currentValue;
+			}
+		}
+		return dirtyFields;
 	}
 
 	async function fileToBase64(file: File): Promise<string> {
