@@ -6,9 +6,9 @@ export const setFetch = (impl: typeof fetch) => {
 		const headers = new Headers(init?.headers);
 
 		if (!headers.has('Authorization')) {
-			const token = appState.accessToken;
-			if (token) {
-				headers.set('Authorization', `Bearer ${token}`);
+			const authState = appState.auth;
+			if (authState) {
+				headers.set('Authorization', `Bearer ${authState.accessToken}`);
 			}
 		}
 
